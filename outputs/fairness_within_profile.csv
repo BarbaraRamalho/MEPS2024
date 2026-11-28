@@ -1,0 +1,115 @@
+dimension,group,profile,people_in_cell,outcome,group_value,rest_of_profile,difference,ci_low,ci_high,flag
+Race/ethnicity,Hispanic,Established routine users,1098,any_er,17.5,14.89,2.61,-1.01,6.22,
+Race/ethnicity,Hispanic,Established routine users,1098,mean_spend,6911.25,10444.05,-3532.8,-4864.74,-2200.86,lower
+Race/ethnicity,Hispanic,"High need, acute-heavy",213,any_er,29.77,36.72,-6.94,-16.48,2.59,
+Race/ethnicity,Hispanic,"High need, acute-heavy",213,mean_spend,16563.09,28830.22,-12267.13,-19870.26,-4664.01,lower
+Race/ethnicity,Hispanic,"Social risk, higher ER use",523,any_er,28.41,28.5,-0.09,-9.36,9.17,
+Race/ethnicity,Hispanic,"Social risk, higher ER use",523,mean_spend,9674.53,12546.41,-2871.87,-7019.07,1275.33,
+Race/ethnicity,White non-Hispanic,Established routine users,6280,any_er,15.19,15.28,-0.09,-2.7,2.53,
+Race/ethnicity,White non-Hispanic,Established routine users,6280,mean_spend,11154.53,7624.02,3530.51,2272.59,4788.42,higher
+Race/ethnicity,White non-Hispanic,"High need, acute-heavy",1033,any_er,37.26,33.19,4.07,-3.29,11.43,
+Race/ethnicity,White non-Hispanic,"High need, acute-heavy",1033,mean_spend,30980.95,20565.03,10415.92,2892.54,17939.3,higher
+Race/ethnicity,White non-Hispanic,"Social risk, higher ER use",565,any_er,28.89,28.12,0.78,-7.22,8.78,
+Race/ethnicity,White non-Hispanic,"Social risk, higher ER use",565,mean_spend,11748.57,11471.25,277.32,-4008.05,4562.68,
+Race/ethnicity,Black non-Hispanic,Established routine users,930,any_er,18.46,14.88,3.59,-1.07,8.24,
+Race/ethnicity,Black non-Hispanic,Established routine users,930,mean_spend,7910.68,10220.13,-2309.45,-4310.52,-308.38,lower
+Race/ethnicity,Black non-Hispanic,"High need, acute-heavy",272,any_er,42.14,34.72,7.42,-2.95,17.78,
+Race/ethnicity,Black non-Hispanic,"High need, acute-heavy",272,mean_spend,28090.79,26968.6,1122.19,-11218.57,13462.96,
+Race/ethnicity,Black non-Hispanic,"Social risk, higher ER use",205,any_er,34.01,27.77,6.23,-5.79,18.25,
+Race/ethnicity,Black non-Hispanic,"Social risk, higher ER use",205,mean_spend,15639.51,11089.3,4550.21,-8743.89,17844.31,
+Race/ethnicity,Asian non-Hispanic,Established routine users,558,any_er,7.39,15.86,-8.47,-11.77,-5.18,lower
+Race/ethnicity,Asian non-Hispanic,Established routine users,558,mean_spend,7338.17,10214.93,-2876.76,-5197.55,-555.97,lower
+Race/ethnicity,Asian non-Hispanic,"High need, acute-heavy",63,any_er,13.71,36.92,-23.21,-37.05,-9.38,too thin
+Race/ethnicity,Asian non-Hispanic,"High need, acute-heavy",63,mean_spend,16758.81,27675.32,-10916.52,-23901.24,2068.21,too thin
+Race/ethnicity,Asian non-Hispanic,"Social risk, higher ER use",56,any_er,16.8,29.03,-12.23,-30.86,6.39,too thin
+Race/ethnicity,Asian non-Hispanic,"Social risk, higher ER use",56,mean_spend,13847.43,11488.69,2358.73,-7545.56,12263.03,too thin
+Race/ethnicity,Other/multiple,Established routine users,244,any_er,15.6,15.21,0.39,-7.74,8.52,
+Race/ethnicity,Other/multiple,Established routine users,244,mean_spend,10483.85,9982.84,501.02,-3872.75,4874.78,
+Race/ethnicity,Other/multiple,"High need, acute-heavy",60,any_er,38.34,35.64,2.7,-16.44,21.85,too thin
+Race/ethnicity,Other/multiple,"High need, acute-heavy",60,mean_spend,13502.62,27720.37,-14217.75,-22488.54,-5946.96,too thin
+Race/ethnicity,Other/multiple,"Social risk, higher ER use",64,any_er,24.19,28.74,-4.55,-19.51,10.42,too thin
+Race/ethnicity,Other/multiple,"Social risk, higher ER use",64,mean_spend,11814.77,11582.98,231.79,-6768.41,7232.0,too thin
+Insurance,Any private,Established routine users,6290,any_er,13.16,21.23,-8.07,-10.86,-5.28,lower
+Insurance,Any private,Established routine users,6290,mean_spend,9899.06,10285.03,-385.97,-1874.51,1102.57,
+Insurance,Any private,"High need, acute-heavy",737,any_er,30.79,41.1,-10.31,-17.68,-2.94,lower
+Insurance,Any private,"High need, acute-heavy",737,mean_spend,30143.81,23865.33,6278.49,-1563.15,14120.12,
+Insurance,Any private,"Social risk, higher ER use",417,any_er,19.32,34.04,-14.73,-22.0,-7.45,lower
+Insurance,Any private,"Social risk, higher ER use",417,mean_spend,8915.54,13230.04,-4314.5,-8379.16,-249.84,lower
+Insurance,Public only,Established routine users,2601,any_er,21.29,13.43,7.86,5.01,10.72,higher
+Insurance,Public only,Established routine users,2601,mean_spend,11122.68,9665.2,1457.48,-97.18,3012.14,
+Insurance,Public only,"High need, acute-heavy",857,any_er,42.58,30.35,12.23,5.17,19.3,higher
+Insurance,Public only,"High need, acute-heavy",857,mean_spend,25676.14,28269.31,-2593.17,-10376.14,5189.81,
+Insurance,Public only,"Social risk, higher ER use",902,any_er,34.77,20.51,14.25,7.08,21.43,higher
+Insurance,Public only,"Social risk, higher ER use",902,mean_spend,14506.51,7920.76,6585.75,2456.55,10714.95,higher
+Insurance,Uninsured,Established routine users,219,any_er,20.71,15.07,5.64,-1.83,13.11,
+Insurance,Uninsured,Established routine users,219,mean_spend,3251.07,10185.89,-6934.82,-8346.45,-5523.18,lower
+Insurance,Uninsured,"High need, acute-heavy",47,any_er,24.52,36.21,-11.69,-30.81,7.43,too thin
+Insurance,Uninsured,"High need, acute-heavy",47,mean_spend,3572.18,28090.34,-24518.16,-28926.62,-20109.69,too thin
+Insurance,Uninsured,"Social risk, higher ER use",94,any_er,27.66,28.52,-0.86,-14.16,12.44,too thin
+Insurance,Uninsured,"Social risk, higher ER use",94,mean_spend,1968.62,12247.05,-10278.44,-12969.05,-7587.82,too thin
+Poverty,Poor,Established routine users,801,any_er,18.92,14.95,3.97,-1.08,9.02,
+Poverty,Poor,Established routine users,801,mean_spend,9861.34,10007.48,-146.14,-2947.75,2655.48,
+Poverty,Poor,"High need, acute-heavy",349,any_er,43.64,34.26,9.38,-1.73,20.48,
+Poverty,Poor,"High need, acute-heavy",349,mean_spend,23179.38,27868.48,-4689.1,-12762.17,3383.96,
+Poverty,Poor,"Social risk, higher ER use",494,any_er,35.43,26.34,9.08,0.5,17.66,higher
+Poverty,Poor,"Social risk, higher ER use",494,mean_spend,15753.45,10326.05,5427.4,-1720.56,12575.36,
+Poverty,Near poor,Established routine users,254,any_er,21.91,15.06,6.85,-1.63,15.33,
+Poverty,Near poor,Established routine users,254,mean_spend,9482.53,10009.78,-527.25,-4071.31,3016.8,
+Poverty,Near poor,"High need, acute-heavy",115,any_er,33.35,35.9,-2.55,-16.98,11.89,
+Poverty,Near poor,"High need, acute-heavy",115,mean_spend,21518.05,27462.06,-5944.01,-17217.47,5329.45,
+Poverty,Near poor,"Social risk, higher ER use",119,any_er,36.33,27.79,8.54,-3.63,20.72,
+Poverty,Near poor,"Social risk, higher ER use",119,mean_spend,13374.08,11442.8,1931.28,-4260.57,8123.13,
+Poverty,Low income,Established routine users,818,any_er,21.88,14.61,7.26,2.04,12.48,higher
+Poverty,Low income,Established routine users,818,mean_spend,8963.15,10092.35,-1129.2,-3078.99,820.59,
+Poverty,Low income,"High need, acute-heavy",257,any_er,39.74,35.05,4.69,-6.59,15.97,
+Poverty,Low income,"High need, acute-heavy",257,mean_spend,25583.48,27393.34,-1809.86,-10199.35,6579.63,
+Poverty,Low income,"Social risk, higher ER use",238,any_er,31.1,27.88,3.22,-8.8,15.23,
+Poverty,Low income,"Social risk, higher ER use",238,mean_spend,12481.01,11398.27,1082.74,-3291.11,5456.6,
+Poverty,Middle income,Established routine users,2304,any_er,17.24,14.55,2.69,-0.23,5.61,
+Poverty,Middle income,Established routine users,2304,mean_spend,9158.27,10276.68,-1118.41,-2478.74,241.92,
+Poverty,Middle income,"High need, acute-heavy",443,any_er,37.99,34.79,3.2,-5.27,11.68,
+Poverty,Middle income,"High need, acute-heavy",443,mean_spend,30314.7,25755.44,4559.27,-5312.53,14431.06,
+Poverty,Middle income,"Social risk, higher ER use",356,any_er,24.24,30.22,-5.98,-14.65,2.69,
+Poverty,Middle income,"Social risk, higher ER use",356,mean_spend,9340.06,12527.57,-3187.5,-7129.84,754.84,
+Poverty,High income,Established routine users,4933,any_er,12.67,18.68,-6.01,-8.53,-3.49,lower
+Poverty,High income,Established routine users,4933,mean_spend,10549.24,9249.77,1299.47,-1.78,2600.72,
+Poverty,High income,"High need, acute-heavy",477,any_er,28.65,39.34,-10.68,-18.07,-3.3,lower
+Poverty,High income,"High need, acute-heavy",477,mean_spend,27766.8,26799.82,966.98,-6353.54,8287.49,
+Poverty,High income,"Social risk, higher ER use",206,any_er,21.35,30.37,-9.02,-18.98,0.94,
+Poverty,High income,"Social risk, higher ER use",206,mean_spend,8665.39,12379.82,-3714.43,-8741.4,1312.55,
+Sex,Male,Established routine users,4059,any_er,14.47,15.85,-1.38,-3.5,0.75,
+Sex,Male,Established routine users,4059,mean_spend,9101.74,10740.66,-1638.92,-2848.26,-429.58,
+Sex,Male,"High need, acute-heavy",696,any_er,34.47,36.76,-2.28,-9.61,5.04,
+Sex,Male,"High need, acute-heavy",696,mean_spend,29661.76,25126.91,4534.85,-2959.04,12028.75,
+Sex,Male,"Social risk, higher ER use",615,any_er,24.62,31.49,-6.86,-14.57,0.85,
+Sex,Male,"Social risk, higher ER use",615,mean_spend,11410.04,11743.36,-333.33,-3970.72,3304.06,
+Sex,Female,Established routine users,5051,any_er,15.85,14.47,1.38,-0.75,3.5,
+Sex,Female,Established routine users,5051,mean_spend,10740.66,9101.74,1638.92,429.58,2848.26,
+Sex,Female,"High need, acute-heavy",945,any_er,36.76,34.47,2.28,-5.04,9.61,
+Sex,Female,"High need, acute-heavy",945,mean_spend,25126.91,29661.76,-4534.85,-12028.75,2959.04,
+Sex,Female,"Social risk, higher ER use",798,any_er,31.49,24.62,6.86,-0.85,14.57,
+Sex,Female,"Social risk, higher ER use",798,mean_spend,11743.36,11410.04,333.33,-3304.06,3970.72,
+Age band,18-39,Established routine users,2292,any_er,15.22,15.22,0.01,-2.3,2.31,
+Age band,18-39,Established routine users,2292,mean_spend,6361.59,11790.4,-5428.82,-6608.79,-4248.84,lower
+Age band,18-39,"High need, acute-heavy",256,any_er,32.4,36.69,-4.29,-13.94,5.35,
+Age band,18-39,"High need, acute-heavy",256,mean_spend,16027.15,30247.52,-14220.37,-22969.9,-5470.84,lower
+Age band,18-39,"Social risk, higher ER use",346,any_er,23.59,31.26,-7.67,-15.94,0.6,
+Age band,18-39,"Social risk, higher ER use",346,mean_spend,7290.66,14065.14,-6774.48,-11341.58,-2207.38,lower
+Age band,40-59,Established routine users,2599,any_er,12.48,16.45,-3.98,-6.42,-1.53,
+Age band,40-59,Established routine users,2599,mean_spend,9640.22,10158.12,-517.91,-2130.15,1094.34,
+Age band,40-59,"High need, acute-heavy",519,any_er,34.0,36.62,-2.62,-10.1,4.87,
+Age band,40-59,"High need, acute-heavy",519,mean_spend,27922.01,26727.28,1194.72,-7202.46,9591.91,
+Age band,40-59,"Social risk, higher ER use",354,any_er,30.99,27.62,3.37,-6.98,13.72,
+Age band,40-59,"Social risk, higher ER use",354,mean_spend,9985.33,12137.05,-2151.72,-6222.29,1918.85,
+Age band,60-79,Established routine users,3482,any_er,15.63,15.05,0.58,-1.4,2.56,
+Age band,60-79,Established routine users,3482,mean_spend,12789.78,8818.09,3971.69,2405.79,5537.59,higher
+Age band,60-79,"High need, acute-heavy",721,any_er,37.88,34.5,3.38,-4.15,10.92,
+Age band,60-79,"High need, acute-heavy",721,mean_spend,31847.88,24350.59,7497.29,-1408.68,16403.27,
+Age band,60-79,"Social risk, higher ER use",548,any_er,26.91,29.12,-2.21,-9.69,5.28,
+Age band,60-79,"Social risk, higher ER use",548,mean_spend,15151.59,10116.04,5035.55,1104.53,8966.57,higher
+Age band,80+,Established routine users,737,any_er,26.82,14.44,12.37,7.51,17.24,higher
+Age band,80+,Established routine users,737,mean_spend,17681.62,9482.92,8198.7,4836.45,11560.96,higher
+Age band,80+,"High need, acute-heavy",145,any_er,42.51,35.18,7.34,-6.36,21.04,
+Age band,80+,"High need, acute-heavy",145,mean_spend,32564.92,26663.88,5901.03,-5783.72,17585.78,
+Age band,80+,"Social risk, higher ER use",165,any_er,46.16,26.71,19.45,6.02,32.88,higher
+Age band,80+,"Social risk, higher ER use",165,mean_spend,21856.55,10576.09,11280.46,3603.94,18956.98,higher

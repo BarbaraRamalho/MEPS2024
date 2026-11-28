@@ -1,0 +1,15 @@
+feature,weighted_mean,unweighted_people_with_1_or_above_0
+n_chronic,1.397,10024
+n_limit,0.336,3226
+poor_phys,0.129,2319
+poor_ment,0.11,1834
+delay_care_cost,0.076,1156
+food_stamps,0.093,1762
+low_educ,0.106,1995
+acute_share,0.046,2829
+no_contact,0.225,2967
+any_rx,0.651,10556
+high_need,0.448,7887
+sick_disengaged,0.042,635
+access_barrier,0.137,2027
+priority_disengaged,0.01,161

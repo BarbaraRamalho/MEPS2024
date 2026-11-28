@@ -1,0 +1,11 @@
+metric,value
+silhouette,0.513
+davies_bouldin,1.213
+calinski_harabasz,5719.841
+stability_ari_mean_50_resamples,0.885
+stability_ari_worst_50_resamples,0.696
+share_of_50_resamples_with_ari_ge_0_9,0.54
+agreement_with_ward_ari,0.689
+agreement_with_weighted_kmeans_ari,0.977
+agreement_complete_cases_ari,0.764
+n_complete_cases,14078.0

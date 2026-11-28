@@ -1,0 +1,77 @@
+dimension,group,people,profile,pct_of_group,ci_low,ci_high,overall_pct,gap_pp,flag
+Race/ethnicity,Hispanic,2921,Established routine users,42.02,38.16,45.87,60.88,-18.86,under-represented
+Race/ethnicity,Hispanic,2921,"No contact, mostly low need",37.9,33.76,42.03,22.45,15.44,over-represented
+Race/ethnicity,Hispanic,2921,"High need, acute-heavy",7.27,5.77,8.77,9.57,-2.3,
+Race/ethnicity,Hispanic,2921,"Social risk, higher ER use",12.82,10.58,15.05,7.1,5.72,over-represented
+Race/ethnicity,White non-Hispanic,8971,Established routine users,69.12,67.09,71.16,60.88,8.25,over-represented
+Race/ethnicity,White non-Hispanic,8971,"No contact, mostly low need",15.27,13.7,16.84,22.45,-7.18,under-represented
+Race/ethnicity,White non-Hispanic,8971,"High need, acute-heavy",10.18,9.1,11.26,9.57,0.61,
+Race/ethnicity,White non-Hispanic,8971,"Social risk, higher ER use",5.43,4.65,6.2,7.1,-1.67,
+Race/ethnicity,Black non-Hispanic,1902,Established routine users,48.7,45.02,52.37,60.88,-12.18,under-represented
+Race/ethnicity,Black non-Hispanic,1902,"No contact, mostly low need",33.7,29.74,37.67,22.45,11.25,over-represented
+Race/ethnicity,Black non-Hispanic,1902,"High need, acute-heavy",11.03,8.93,13.13,9.57,1.46,
+Race/ethnicity,Black non-Hispanic,1902,"Social risk, higher ER use",6.57,4.91,8.23,7.1,-0.53,
+Race/ethnicity,Asian non-Hispanic,857,Established routine users,66.04,60.6,71.49,60.88,5.17,
+Race/ethnicity,Asian non-Hispanic,857,"No contact, mostly low need",22.35,17.57,27.13,22.45,-0.1,
+Race/ethnicity,Asian non-Hispanic,857,"High need, acute-heavy",6.94,3.91,9.97,9.57,-2.64,
+Race/ethnicity,Asian non-Hispanic,857,"Social risk, higher ER use",4.67,2.38,6.96,7.1,-2.43,
+Race/ethnicity,Other/multiple,475,Established routine users,51.63,44.2,59.05,60.88,-9.25,under-represented
+Race/ethnicity,Other/multiple,475,"No contact, mostly low need",24.63,17.7,31.55,22.45,2.18,
+Race/ethnicity,Other/multiple,475,"High need, acute-heavy",11.58,7.12,16.04,9.57,2.01,
+Race/ethnicity,Other/multiple,475,"Social risk, higher ER use",12.17,7.47,16.87,7.1,5.07,over-represented
+Insurance,Any private,8909,Established routine users,69.12,67.22,71.02,60.88,8.24,over-represented
+Insurance,Any private,8909,"No contact, mostly low need",19.21,17.55,20.87,22.45,-3.24,
+Insurance,Any private,8909,"High need, acute-heavy",7.58,6.63,8.52,9.57,-2.0,
+Insurance,Any private,8909,"Social risk, higher ER use",4.1,3.43,4.76,7.1,-3.0,
+Insurance,Public only,5144,Established routine users,51.44,48.62,54.26,60.88,-9.43,under-represented
+Insurance,Public only,5144,"No contact, mostly low need",18.21,15.45,20.98,22.45,-4.24,
+Insurance,Public only,5144,"High need, acute-heavy",15.66,14.01,17.32,9.57,6.09,over-represented
+Insurance,Public only,5144,"Social risk, higher ER use",14.68,12.9,16.46,7.1,7.58,over-represented
+Insurance,Uninsured,1073,Established routine users,22.29,17.62,26.97,60.88,-38.58,under-represented
+Insurance,Uninsured,1073,"No contact, mostly low need",66.56,60.97,72.16,22.45,44.11,over-represented
+Insurance,Uninsured,1073,"High need, acute-heavy",5.09,2.7,7.48,9.57,-4.49,
+Insurance,Uninsured,1073,"Social risk, higher ER use",6.06,4.06,8.05,7.1,-1.04,
+Poverty,Poor,2173,Established routine users,41.58,37.63,45.52,60.88,-19.3,under-represented
+Poverty,Poor,2173,"No contact, mostly low need",26.41,22.81,30.01,22.45,3.96,
+Poverty,Poor,2173,"High need, acute-heavy",15.29,12.94,17.64,9.57,5.72,over-represented
+Poverty,Poor,2173,"Social risk, higher ER use",16.73,14.46,19.0,7.1,9.63,over-represented
+Poverty,Near poor,619,Established routine users,41.99,34.66,49.32,60.88,-18.89,under-represented
+Poverty,Near poor,619,"No contact, mostly low need",24.98,18.51,31.46,22.45,2.53,
+Poverty,Near poor,619,"High need, acute-heavy",16.19,11.72,20.65,9.57,6.61,over-represented
+Poverty,Near poor,619,"Social risk, higher ER use",16.84,11.95,21.73,7.1,9.74,over-represented
+Poverty,Low income,1754,Established routine users,46.27,41.69,50.85,60.88,-14.61,under-represented
+Poverty,Low income,1754,"No contact, mostly low need",29.06,24.18,33.95,22.45,6.61,over-represented
+Poverty,Low income,1754,"High need, acute-heavy",12.88,10.16,15.6,9.57,3.31,
+Poverty,Low income,1754,"Social risk, higher ER use",11.78,9.06,14.5,7.1,4.68,
+Poverty,Middle income,4032,Established routine users,55.08,52.1,58.06,60.88,-5.8,under-represented
+Poverty,Middle income,4032,"No contact, mostly low need",26.98,24.49,29.48,22.45,4.53,
+Poverty,Middle income,4032,"High need, acute-heavy",10.42,8.95,11.89,9.57,0.85,
+Poverty,Middle income,4032,"Social risk, higher ER use",7.51,6.24,8.79,7.1,0.42,
+Poverty,High income,6548,Established routine users,72.87,70.92,74.81,60.88,11.99,over-represented
+Poverty,High income,6548,"No contact, mostly low need",17.34,15.48,19.19,22.45,-5.11,under-represented
+Poverty,High income,6548,"High need, acute-heavy",6.68,5.74,7.62,9.57,-2.89,
+Poverty,High income,6548,"Social risk, higher ER use",3.11,2.38,3.84,7.1,-3.99,
+Sex,Male,7117,Established routine users,56.66,54.34,58.98,60.88,-4.22,
+Sex,Male,7117,"No contact, mostly low need",28.27,26.15,30.4,22.45,5.82,over-represented
+Sex,Male,7117,"High need, acute-heavy",8.66,7.69,9.62,9.57,-0.92,
+Sex,Male,7117,"Social risk, higher ER use",6.41,5.51,7.31,7.1,-0.69,
+Sex,Female,8009,Established routine users,64.88,62.59,67.18,60.88,4.0,
+Sex,Female,8009,"No contact, mostly low need",16.92,15.2,18.64,22.45,-5.53,under-represented
+Sex,Female,8009,"High need, acute-heavy",10.44,9.29,11.6,9.57,0.87,
+Sex,Female,8009,"Social risk, higher ER use",7.75,6.81,8.7,7.1,0.65,
+Age band,18-39,4363,Established routine users,53.71,50.84,56.57,60.88,-7.17,under-represented
+Age band,18-39,4363,"No contact, mostly low need",33.77,30.85,36.69,22.45,11.32,over-represented
+Age band,18-39,4363,"High need, acute-heavy",5.62,4.56,6.68,9.57,-3.96,
+Age band,18-39,4363,"Social risk, higher ER use",6.91,5.68,8.14,7.1,-0.19,
+Age band,40-59,4460,Established routine users,61.14,58.51,63.78,60.88,0.27,
+Age band,40-59,4460,"No contact, mostly low need",22.77,20.78,24.76,22.45,0.32,
+Age band,40-59,4460,"High need, acute-heavy",10.31,8.81,11.81,9.57,0.74,
+Age band,40-59,4460,"Social risk, higher ER use",5.77,4.7,6.85,7.1,-1.32,
+Age band,60-79,5187,Established routine users,69.33,66.86,71.79,60.88,8.45,over-represented
+Age band,60-79,5187,"No contact, mostly low need",9.09,7.66,10.52,22.45,-13.36,under-represented
+Age band,60-79,5187,"High need, acute-heavy",13.58,12.15,15.01,9.57,4.01,
+Age band,60-79,5187,"Social risk, higher ER use",8.0,6.64,9.36,7.1,0.91,
+Age band,80+,1116,Established routine users,67.96,63.71,72.21,60.88,7.08,over-represented
+Age band,80+,1116,"No contact, mostly low need",7.33,4.32,10.35,22.45,-15.12,under-represented
+Age band,80+,1116,"High need, acute-heavy",13.29,10.07,16.5,9.57,3.71,
+Age band,80+,1116,"Social risk, higher ER use",11.42,8.4,14.44,7.1,4.32,

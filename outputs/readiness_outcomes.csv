@@ -1,0 +1,5 @@
+outcome,weighted_pct,events_in_sample
+Any ER visit,14.7,2468
+Any inpatient stay,7.4,1308
+High-cost (top 10% of weighted spend),10.0,1763
+Zero spending,14.8,1938

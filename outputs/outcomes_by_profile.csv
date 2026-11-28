@@ -1,0 +1,71 @@
+profile,metric,estimate,ci_low,ci_high,unit
+All adults,pct_of_adults,100.0,100.0,100.0,%
+All adults,mean_spend_usd,9628.85,9146.59,10111.1,$
+All adults,share_of_total_spend_pct,100.0,100.0,100.0,%
+All adults,pct_any_er,14.71,14.0,15.42,%
+All adults,pct_any_inpatient,7.39,6.91,7.87,%
+All adults,pct_high_cost,10.01,9.45,10.56,%
+All adults,pct_zero_spend,14.81,13.76,15.87,%
+All adults,share_of_high_cost_adults_pct,100.0,100.0,100.0,%
+All adults,mean_out_of_pocket_usd,1287.14,1202.94,1371.34,$
+All adults,out_of_pocket_share_of_spend_pct,13.37,12.5,14.24,%
+All adults,mean_er_visits,0.22,0.2,0.23,visits
+All adults,mean_office_visits,7.74,7.42,8.05,visits
+All adults,mean_rx_fills,10.69,10.25,11.12,fills
+Established routine users,pct_of_adults,60.88,59.37,62.38,%
+Established routine users,mean_spend_usd,9997.56,9474.06,10521.06,$
+Established routine users,share_of_total_spend_pct,63.21,60.38,66.04,%
+Established routine users,pct_any_er,15.22,14.28,16.16,%
+Established routine users,pct_any_inpatient,7.12,6.47,7.77,%
+Established routine users,pct_high_cost,10.28,9.57,10.98,%
+Established routine users,pct_zero_spend,0.12,0.03,0.22,%
+Established routine users,share_of_high_cost_adults_pct,62.52,59.5,65.54,%
+Established routine users,mean_out_of_pocket_usd,1598.81,1491.8,1705.81,$
+Established routine users,out_of_pocket_share_of_spend_pct,15.99,14.89,17.1,%
+Established routine users,mean_er_visits,0.2,0.18,0.21,visits
+Established routine users,mean_office_visits,9.4,9.02,9.79,visits
+Established routine users,mean_rx_fills,10.99,10.59,11.39,fills
+"No contact, mostly low need",pct_of_adults,22.45,21.18,23.72,%
+"No contact, mostly low need",mean_spend_usd,547.08,398.67,695.5,$
+"No contact, mostly low need",share_of_total_spend_pct,1.28,0.92,1.63,%
+"No contact, mostly low need",pct_any_er,0.0,0.0,0.0,%
+"No contact, mostly low need",pct_any_inpatient,0.0,0.0,0.0,%
+"No contact, mostly low need",pct_high_cost,0.25,0.07,0.43,%
+"No contact, mostly low need",pct_zero_spend,65.48,63.16,67.8,%
+"No contact, mostly low need",share_of_high_cost_adults_pct,0.56,0.15,0.97,%
+"No contact, mostly low need",mean_out_of_pocket_usd,102.32,81.84,122.81,$
+"No contact, mostly low need",out_of_pocket_share_of_spend_pct,18.7,12.74,24.67,%
+"No contact, mostly low need",mean_er_visits,0.0,0.0,0.0,visits
+"No contact, mostly low need",mean_office_visits,0.0,0.0,0.0,visits
+"No contact, mostly low need",mean_rx_fills,0.96,0.8,1.13,fills
+"High need, acute-heavy",pct_of_adults,9.57,8.96,10.19,%
+"High need, acute-heavy",mean_spend_usd,27124.37,24225.69,30023.06,$
+"High need, acute-heavy",share_of_total_spend_pct,26.97,24.25,29.69,%
+"High need, acute-heavy",pct_any_er,35.75,33.07,38.44,%
+"High need, acute-heavy",pct_any_inpatient,21.28,18.97,23.59,%
+"High need, acute-heavy",pct_high_cost,29.22,26.38,32.06,%
+"High need, acute-heavy",pct_zero_spend,0.26,0.0,0.71,%
+"High need, acute-heavy",share_of_high_cost_adults_pct,27.96,25.2,30.71,%
+"High need, acute-heavy",mean_out_of_pocket_usd,2330.6,1918.44,2742.75,$
+"High need, acute-heavy",out_of_pocket_share_of_spend_pct,8.59,7.11,10.08,%
+"High need, acute-heavy",mean_er_visits,0.66,0.59,0.73,visits
+"High need, acute-heavy",mean_office_visits,14.96,13.82,16.09,visits
+"High need, acute-heavy",mean_rx_fills,26.68,24.6,28.76,fills
+"Social risk, higher ER use",pct_of_adults,7.1,6.54,7.66,%
+"Social risk, higher ER use",mean_spend_usd,11596.75,9862.3,13331.21,$
+"Social risk, higher ER use",share_of_total_spend_pct,8.55,7.17,9.92,%
+"Social risk, higher ER use",pct_any_er,28.47,25.36,31.57,%
+"Social risk, higher ER use",pct_any_inpatient,14.36,12.21,16.52,%
+"Social risk, higher ER use",pct_high_cost,12.63,10.36,14.9,%
+"Social risk, higher ER use",pct_zero_spend,0.17,0.0,0.34,%
+"Social risk, higher ER use",share_of_high_cost_adults_pct,8.96,7.29,10.63,%
+"Social risk, higher ER use",mean_out_of_pocket_usd,954.51,635.98,1273.05,$
+"Social risk, higher ER use",out_of_pocket_share_of_spend_pct,8.23,5.61,10.85,%
+"Social risk, higher ER use",mean_er_visits,0.45,0.39,0.51,visits
+"Social risk, higher ER use",mean_office_visits,8.17,7.07,9.28,visits
+"Social risk, higher ER use",mean_rx_fills,17.28,15.45,19.1,fills
+All adults,median_spend_usd,2223.0,,,$
+Established routine users,median_spend_usd,3398.0,,,$
+"No contact, mostly low need",median_spend_usd,0.0,,,$
+"High need, acute-heavy",median_spend_usd,11026.0,,,$
+"Social risk, higher ER use",median_spend_usd,3653.0,,,$

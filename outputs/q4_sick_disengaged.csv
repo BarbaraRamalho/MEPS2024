@@ -1,0 +1,9 @@
+group,measure,estimate,ci_low,ci_high,people_in_sample,us_adults_millions
+Sick but disengaged,pct_of_adults,4.16,3.74,4.57,635,11.1
+Priority (plus access barrier),pct_of_adults,1.02,0.81,1.23,161,2.72
+Sick but disengaged,pct_uninsured,17.78,14.02,21.54,635,
+Sick but disengaged,pct_delayed care for cost,10.97,8.43,13.5,635,
+Sick but disengaged,pct_fair/poor physical health,31.48,27.21,35.74,635,
+Sick but disengaged,pct_2+ chronic conditions,63.08,58.51,67.66,635,
+Sick but disengaged,pct_any prescription fill,33.71,29.1,38.32,635,
+Sick but disengaged,pct_income below low-income band,39.05,34.61,43.49,635,

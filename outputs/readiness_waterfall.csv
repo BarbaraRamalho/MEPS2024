@@ -1,0 +1,4 @@
+step,people,us_adults_millions_weighted,dropped
+All people in file,19140,,0
+Adults (age 18+),15484,267.2,3656
+Adults with survey weight > 0 (analysis cohort),15126,267.2,358

@@ -1,0 +1,40 @@
+column,group,meaning,role,official_label,observed_codes_if_few
+DUPERSID,Design,Unique person ID,id,PERSON ID (DUID + PID),
+PANEL,Design,Survey panel (which cohort the person belongs to),design,PANEL NUMBER,28:9013; 29:10127
+VARSTR,Design,Variance stratum (needed for correct uncertainty),design,"VARIANCE ESTIMATION STRATUM, 2024",
+VARPSU,Design,Variance primary sampling unit (needed for correct uncertainty),design,"VARIANCE ESTIMATION PSU, 2024",1:7332; 2:6936; 3:2991; 4:1223; 5:428; 6:189; 7:41
+PERWT24F,Design,Survey weight: how many US people this person represents,design,"FINAL PERSON WEIGHT, 2024",
+AGELAST,Demographics,Age at last time eligible,segment/fairness,PERSON S AGE LAST TIME ELIGIBLE,
+SEX,Demographics,"Sex (1=male, 2=female)",fairness,SEX,1:9183; 2:9957
+RACETHX,Demographics,Race / ethnicity,fairness,RACE/ETHNICITY (EDITED/IMPUTED),1:4116; 2:10766; 3:2440; 4:1067; 5:751
+REGION24,Demographics,Census region at end of 2024,context,CENSUS REGION AS OF 12/31/24,-1:161; 1:2772; 2:3932; 3:7610; 4:4665
+EDUCYR,Demographics,Years of education when first entered survey,segment,YEARS OF EDUC WHEN FIRST ENTERED MEPS,
+POVCAT24,Social risk,Family income as category of poverty line,segment/fairness,FAMILY INC AS % OF POVERTY LINE - CATEGORICAL,1:3011; 2:815; 3:2374; 4:5132; 5:7808
+INSCOV24,Social risk,"Insurance coverage (1=any private, 2=public only, 3=uninsured)",segment/fairness,HEALTH INSURANCE COVERAGE INDICATOR 2024,1:11036; 2:6816; 3:1288
+FOODST24,Social risk,Household received food stamps,segment,DID ANYONE PURCHASE FOOD STAMPS,-8:113; -7:369; -1:56; 1:2561; 2:16041
+DLAYCA42,Social risk,Delayed medical care because of cost,segment,DELAY MED CARE FOR COST-R4/2,-8:46; -7:8; -1:280; 1:1267; 2:17539
+RTHLTH53,Health status,"Self-rated physical health, last round",segment,PERCEIVED HEALTH STATUS - RD 5/3,-8:21; -7:23; -1:211; 1:4478; 2:6424; 3:5513; 4:1962; 5:508
+MNHLTH53,Health status,"Self-rated mental health, last round",segment,PERCEIVED MENTAL HEALTH STATUS - RD 5/3,-8:26; -7:25; -1:211; 1:5280; 2:5960; 3:5566; 4:1734; 5:338
+WLKLIM31,Function,"Limited in physical functioning, first round",segment,LIMITATION IN PHYSICAL FUNCTIONING - RD 3/1,-8:18; -7:14; -1:389; 1:2484; 2:16235
+ACTLIM31,Function,"Limited in work/housework/school, first round",segment,ANY LIMITATION WORK/HOUSEWRK/SCHL - RD 3/1,-8:38; -7:16; -1:1287; 1:1911; 2:15888
+COGLIM31,Function,"Cognitive limitation, first round",segment,COGNITIVE LIMITATIONS - RD 3/1,-8:17; -1:4043; 1:1146; 2:13934
+ADLHLP31,Function,"Needs help with daily living activities, first round",segment,ADL SCREENER - RD 3/1,-8:10; -7:17; -1:389; 1:407; 2:18317
+IADLHP31,Function,"Needs help with instrumental daily activities, first round",segment,IADL SCREENER - RD 3/1,-8:16; -7:32; -1:389; 1:713; 2:17990
+HIBPDX,Chronic conditions,Ever diagnosed: high blood pressure (adults),segment,HIGH BLOOD PRESSURE DIAG (>17),-8:33; -7:8; -1:3769; 1:5966; 2:9364
+CHOLDX,Chronic conditions,Ever diagnosed: high cholesterol (adults),segment,HIGH CHOLESTEROL DIAGNOSIS (>17),-8:50; -7:8; -1:3769; 1:5704; 2:9609
+DIABDX_M18,Chronic conditions,Ever diagnosed: diabetes,segment,DIABETES DIAGNOSIS,-8:14; -7:10; -1:88; 1:2285; 2:16743
+CHDDX,Chronic conditions,Ever diagnosed: coronary heart disease (adults),segment,CORONARY HRT DISEASE DIAG (>17),-8:24; -7:8; -1:3769; 1:953; 2:14386
+MIDX,Chronic conditions,Ever diagnosed: heart attack (adults),segment,HEART ATTACK (MI) DIAG (>17),-8:20; -7:8; -1:3769; 1:625; 2:14718
+STRKDX,Chronic conditions,Ever diagnosed: stroke (adults),segment,STROKE DIAGNOSIS (>17),-8:14; -7:8; -1:3769; 1:735; 2:14614
+EMPHDX,Chronic conditions,Ever diagnosed: emphysema (adults),segment,EMPHYSEMA DIAGNOSIS (>17),-8:16; -7:8; -1:3769; 1:278; 2:15069
+ASTHDX,Chronic conditions,Ever diagnosed: asthma,segment,ASTHMA DIAGNOSIS,-8:17; -7:10; -1:88; 1:2611; 2:16414
+ARTHDX,Chronic conditions,Ever diagnosed: arthritis (adults),segment,ARTHRITIS DIAGNOSIS (>17),-8:25; -7:8; -1:3769; 1:4614; 2:10724
+CANCERDX,Chronic conditions,Ever diagnosed: cancer (adults),segment,CANCER DIAGNOSIS (>17),-15:2; -8:18; -7:8; -1:3769; 1:2169; 2:13174
+TOTEXP24,Outcome: cost,"Total health care expenditure 2024, US dollars",outcome,TOTAL HEALTH CARE EXP 24,
+TOTSLF24,Outcome: cost,"Amount paid out of pocket by person/family, US dollars",outcome,TOTAL AMT PAID BY SELF/FAMILY 24,
+ERTOT24,Outcome: use,Number of emergency room visits 2024,outcome,# EMERGENCY ROOM VISITS 2024,
+IPDIS24,Outcome: use,Number of hospital discharges (inpatient stays) 2024,outcome,# HOSPITAL DISCHARGES 2024,0:17725; 1:1090; 2:220; 3:66; 4:26; 5:4; 6:6; 7:2; 10:1
+IPNGTD24,Outcome: use,Number of hospital nights 2024,outcome,"# NIGHTS IN HOSP FOR DISCHARGES, 2024",
+OBTOTV24,Outcome: use,Number of office-based provider visits 2024,outcome,# OFFICE-BASED PROVIDER VISITS 2024,
+OPTOTV24,Outcome: use,Number of hospital outpatient visits 2024,outcome,# OUTPATIENT DEPT PROVIDER VISITS 2024,
+RXTOT24,Outcome: use,Number of prescription fills 2024,outcome,# PRESC MEDS INCL REFILLS 24,

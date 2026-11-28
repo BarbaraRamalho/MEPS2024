@@ -1,0 +1,22 @@
+column,group,pct_missing_code,Inapplicable,Don't know,Refused,Cannot be computed,handling
+FOODST24,Social risk,3.0,54.0,80.0,313.0,0.0,Recode to missing; impute most common answer; 'refused' is most of it
+MNHLTH53,Health status,1.5,199.0,14.0,7.0,0.0,Recode to missing; impute median/mode (<5% missing)
+COGLIM31,Function,1.4,202.0,17.0,0.0,0.0,Recode to missing; impute most common answer
+RTHLTH53,Health status,1.4,199.0,14.0,5.0,0.0,Recode to missing; impute median/mode (<5% missing)
+DLAYCA42,Social risk,1.2,141.0,36.0,8.0,0.0,Recode to missing; impute median/mode (<5% missing)
+REGION24,Demographics,1.0,151.0,0.0,0.0,0.0,Recode to missing; impute median/mode (<5% missing)
+CHOLDX,Chronic conditions,1.0,108.0,37.0,2.0,0.0,Recode to missing; impute median/mode (<5% missing)
+EDUCYR,Demographics,1.0,0.0,117.0,27.0,0.0,Recode to missing; impute median/mode (<5% missing)
+HIBPDX,Chronic conditions,0.9,108.0,22.0,2.0,0.0,Recode to missing; impute median/mode (<5% missing)
+CHDDX,Chronic conditions,0.8,108.0,16.0,2.0,0.0,Recode to missing; impute median/mode (<5% missing)
+ARTHDX,Chronic conditions,0.8,108.0,14.0,2.0,0.0,Recode to missing; impute median/mode (<5% missing)
+CANCERDX,Chronic conditions,0.8,108.0,10.0,2.0,2.0,Recode to missing; impute median/mode (<5% missing)
+MIDX,Chronic conditions,0.8,108.0,11.0,2.0,0.0,Recode to missing; impute median/mode (<5% missing)
+EMPHDX,Chronic conditions,0.8,108.0,7.0,2.0,0.0,Recode to missing; impute median/mode (<5% missing)
+STRKDX,Chronic conditions,0.8,108.0,6.0,2.0,0.0,Recode to missing; impute median/mode (<5% missing)
+ACTLIM31,Function,0.7,54.0,33.0,16.0,0.0,Recode to missing; impute median/mode (<5% missing)
+IADLHP31,Function,0.6,54.0,10.0,31.0,0.0,Recode to missing; impute median/mode (<5% missing)
+WLKLIM31,Function,0.6,54.0,17.0,14.0,0.0,Recode to missing; impute median/mode (<5% missing)
+ADLHLP31,Function,0.5,54.0,9.0,17.0,0.0,Recode to missing; impute median/mode (<5% missing)
+ASTHDX,Chronic conditions,0.3,29.0,8.0,2.0,0.0,Recode to missing; impute median/mode (<5% missing)
+DIABDX_M18,Chronic conditions,0.3,29.0,7.0,2.0,0.0,Recode to missing; impute median/mode (<5% missing)

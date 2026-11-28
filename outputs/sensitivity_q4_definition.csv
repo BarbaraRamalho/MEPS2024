@@ -1,0 +1,4 @@
+definition,pct_of_adults,ci_low,ci_high,people_in_sample,us_adults_millions
+"Broad (chosen): 2+ chronic, or any limitation, or fair/poor health",4.16,3.74,4.57,635,11.1
+"Medium: 3+ chronic, or any limitation, or fair/poor health",2.92,2.58,3.26,462,7.8
+Strict: 2+ chronic conditions only,2.62,2.29,2.95,415,7.0

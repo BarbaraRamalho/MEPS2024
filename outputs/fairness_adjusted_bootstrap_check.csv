@@ -1,0 +1,5 @@
+term,odds_ratio,bootstrap_ci_low,bootstrap_ci_high,reported_ci_low,reported_ci_high,same_conclusion
+race_lbl: Asian non-Hispanic,1.28,0.7,2.1,0.64,2.54,True
+race_lbl: Black non-Hispanic,2.2,1.62,2.93,1.49,3.25,True
+race_lbl: Hispanic,1.83,1.41,2.43,1.29,2.59,True
+race_lbl: Other/multiple,1.38,0.72,2.29,0.7,2.7,True

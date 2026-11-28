@@ -1,0 +1,8 @@
+k,silhouette,davies_bouldin,smallest_profile_pct,stability_mean,stability_worst,share_resamples_ari_ge_0_9,meets_rule
+2,0.472,0.958,19.615,0.957,-0.072,0.96,True
+3,0.497,1.24,14.901,0.991,0.959,1.0,True
+4,0.511,1.213,9.342,0.885,0.696,0.54,True
+5,0.516,1.245,6.479,0.885,0.744,0.7,True
+6,0.551,1.144,3.874,0.841,0.722,0.1,False
+7,0.568,1.07,3.874,0.934,0.796,0.74,False
+8,0.584,1.11,3.854,0.951,0.82,0.88,False

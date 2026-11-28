@@ -1,0 +1,20 @@
+dimension,group,high_need_people,overall_pct,observed_pct,obs_lo,obs_hi,adjusted_pct,adj_lo,adj_hi,obs_flag,adj_flag
+Race/ethnicity,Hispanic,1162,9.28,16.77,12.98,20.56,12.19,10.05,14.16,above,
+Race/ethnicity,White non-Hispanic,5081,9.28,6.55,5.32,7.79,7.38,6.39,8.21,,
+Race/ethnicity,Black non-Hispanic,1093,9.28,14.36,10.83,17.89,14.09,11.43,16.74,above,
+Race/ethnicity,Asian non-Hispanic,305,9.28,8.99,4.07,13.9,9.07,5.3,12.63,,
+Race/ethnicity,Other/multiple,246,9.28,12.42,5.75,19.09,9.66,5.25,14.11,,
+Insurance,Any private,3855,9.28,6.87,5.59,8.15,6.97,5.85,8.13,,
+Insurance,Public only,3769,9.28,9.37,7.56,11.17,9.71,8.31,11.08,,
+Insurance,Uninsured,263,9.28,43.02,34.08,51.96,30.76,24.95,38.12,above,above
+Poverty,Poor,1367,9.28,13.69,10.52,16.86,10.98,8.91,14.07,,
+Poverty,Near poor,402,9.28,11.24,6.3,16.18,8.85,5.69,12.2,,
+Poverty,Low income,1034,9.28,11.1,7.76,14.45,10.43,8.11,12.98,,
+Poverty,Middle income,2076,9.28,10.8,8.49,13.1,10.03,8.56,11.33,,
+Poverty,High income,3008,9.28,6.29,4.86,7.72,7.65,6.53,9.11,,
+Sex,Male,3605,9.28,11.99,10.23,13.75,11.92,10.71,13.3,,
+Sex,Female,4282,9.28,6.83,5.41,8.25,6.92,5.63,7.93,,
+Age band,18-39,879,9.28,18.2,14.18,22.21,15.51,12.9,18.13,above,above
+Age band,40-59,2034,9.28,11.64,9.46,13.81,10.99,9.53,12.56,,
+Age band,60-79,3986,9.28,5.49,4.19,6.8,6.1,4.88,7.04,,
+Age band,80+,988,9.28,5.1,2.88,7.33,6.0,4.05,7.89,,

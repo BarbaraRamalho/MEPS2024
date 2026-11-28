@@ -1,0 +1,5 @@
+profile,mean_overlap_jaccard,worst_overlap,share_resamples_overlap_ge_0_75
+Established routine users,0.944,0.827,1.0
+"No contact, mostly low need",0.998,0.995,1.0
+"High need, acute-heavy",0.818,0.524,0.62
+"Social risk, higher ER use",0.644,0.159,0.6

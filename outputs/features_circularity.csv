@@ -1,0 +1,10 @@
+,type,spearman_vs_total_spend,verdict
+n_chronic,Need,0.5,expected (clinical link)
+n_limit,Need,0.36,expected (clinical link)
+poor_phys,Need,0.23,expected (clinical link)
+poor_ment,Need,0.13,expected (clinical link)
+delay_care_cost,Social risk,0.01,expected (clinical link)
+food_stamps,Social risk,0.04,expected (clinical link)
+low_educ,Social risk,-0.08,expected (clinical link)
+acute_share,Care mix,0.42,ok
+no_contact,Care mix,-0.62,KNOWN EXCEPTION: kept for Q4; cost link is mechanical
