@@ -35,6 +35,14 @@ COLORS = {"Established routine users": TEAL, "No contact, mostly low need": VIOL
           "High need, acute-heavy": BRICK, "Social risk, higher ER use": AMBER, "All adults": DARK}
 
 
+R_, NC_, HN_, SR_ = PROFILES
+# The headline decisions. One label each, used on the page 1 tiles, the page 2 headings and the playbook rows, so the evidence,
+# the action and the headline read as one thread. Colour = the profile the decision is about.
+DECISIONS = {R_: ("A", "Watch the routine users"), NC_: ("B", "Reach the sick but disengaged"),
+             HN_: ("C", "Care-manage the high-need group"), SR_: ("Pilot", "Pilot social-needs support"),
+             "All profiles (equity safeguard)": ("Always", "Check equity every quarter")}
+
+
 # --- Data ---------------------------------------------------------------------------------------
 @st.cache_data
 def load(name):
@@ -91,6 +99,7 @@ CHART_H = 320        # standard chart height in pixels (was 400); the scatter an
 st.markdown(f"""<style>
 h1, h2, h3 {{ color: {DARK}; }}
 h1 {{ border-bottom: 3px solid {TEAL}; padding-bottom: 0.3rem; }}
+h3, [data-testid="stHeading"] h3 {{ font-size: 1.1rem !important; margin-top: 0.2rem; padding: 0.3rem 0 0.1rem !important; }}
 h2, [data-testid="stHeading"] h2 {{ margin-top: 0.2rem; font-size: 1.4rem !important; padding: 0.4rem 0 0.1rem !important; }}
 [data-testid="stMetric"] {{ background: white; border-radius: 10px; padding: 6px 16px; }}
 [data-testid="stMetricValue"] {{ font-size: 1.55rem; }}
@@ -123,6 +132,14 @@ h2, [data-testid="stHeading"] h2 {{ margin-top: 0.2rem; font-size: 1.4rem !impor
     border: 1px solid {PALE_GREY}; border-radius: 6px; padding: 8px 10px; box-shadow: 0 4px 14px rgba(0,0,0,0.18); color: {TEXT};
     font-size: 0.8rem; white-space: normal; font-weight: 400; }}
 .pb td:nth-last-child(-n+2).tipcell:hover::after {{ left: auto; right: 0; }}
+/* Focus drop-down (page 1): lifted into the top bar, left of the page links. On narrow windows it stays in the page flow. */
+.st-key-focus {{ position: fixed; top: {(NAV_HEIGHT - 42) // 2}px; right: 690px; width: 215px; z-index: 1000002; }}
+@media (max-width: 1250px) {{ .st-key-focus {{ position: static; width: 215px; }} }}
+/* Decision cards (page 1) and decision titles (playbook) */
+.dcard {{ background: #f4fafb; border-radius: 8px; padding: 10px 14px; min-height: 128px; }}
+.dcard .big {{ font-size: 1.15rem; font-weight: 700; color: {DARK}; margin: 5px 0 3px; line-height: 1.25; }}
+.dcard .small {{ font-size: 0.86rem; color: {TEXT}; line-height: 1.35; }}
+.pb .dtitle {{ font-weight: 700; color: {DARK}; margin-bottom: 3px; }}
 /* Space between the bar and the page title; tighter vertical gaps and less empty space at the bottom */
 [data-testid="stMainBlockContainer"] {{ padding-top: {NAV_HEIGHT + NAV_TO_TITLE}px; padding-bottom: 40px; }}
 [data-testid="stVerticalBlock"] {{ gap: 0.7rem; }}
@@ -145,6 +162,21 @@ def callout(text, color=TEAL):
     bg = LIGHT if color == TEAL else "#fbf1dc"
     st.markdown(f'<div style="background:{bg};border-left:5px solid {color};border-radius:6px;padding:12px 16px;color:{TEXT}">{text}</div>',
                 unsafe_allow_html=True)
+
+
+def faded(colour, amount=0.8):
+    """Blend a hex colour towards white (amount = share of white). Used to dim the profiles that are not in focus."""
+    c = colour.lstrip("#")
+    r, g, b = (int(c[i:i + 2], 16) for i in (0, 2, 4))
+    return "#%02x%02x%02x" % tuple(round(v + (255 - v) * amount) for v in (r, g, b))
+
+
+def badge(profile):
+    """A small pill with the decision label (A, B, C, Pilot, Always), in the colour of the profile it is about."""
+    colr = COLORS.get(profile, DARK)
+    ink = TEXT if profile == SR_ else "white"
+    return (f'<span style="background:{colr};color:{ink};border-radius:12px;padding:1px 10px;font-weight:700;font-size:0.8rem;'
+            f'margin-right:8px;white-space:nowrap">{DECISIONS[profile][0]}</span>')
 
 
 # --- Information shown on hover (the "?" icon next to titles and headings) -----------------------------
@@ -198,12 +230,8 @@ def bar_ci(df, x, y, lo, hi, color_map=None, title="", fmt=".1f", suffix="", ref
 # PAGE 1
 # ==================================================================================================
 def page_patients():
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("US adults represented", f"{millions:.0f} million", help="Sum of survey weights for the adults analysed: how many US adults the sample stands for.")
-    c2.metric("People analysed", f"{n_adults:,}", help="Adults aged 18+ with a positive survey weight (children and zero-weight adults excluded).")
-    c3.metric("Spend held by top 10% of adults", top10, help="Share of all spending by the 10% of adults who spend the most.")
-    c4.metric("High-cost threshold (top 10%)", f"${p90.group(1)}" if p90 else "n/a", help="Annual spending above which an adult counts as high-cost (top 10% of weighted spending).")
-
+    sp = spend.set_index("profile")
+    tiles_box = st.container()      # filled in below, once the focus selector (which sits under the tiles) has been read
     feat_labels = {"mean_age": "Average age (years)", "n_chronic": "Chronic conditions (average count)",
                    "n_limit": "Functional limitations (average count)", "poor_phys": "Fair or poor physical health",
                    "poor_ment": "Fair or poor mental health", "delay_care_cost": "Delayed care because of cost",
@@ -220,21 +248,43 @@ def page_patients():
                     f"capture {pvar.variance_explained.sum() * 100:.0f}% of the variation, so some separation is lost. The horizontal axis is driven by: "
                     f"{drivers('pc1')}. The vertical axis by: {drivers('pc2')}. Dots are people (not weighted), so a group's area does not show how "
                     f"many US adults it represents; the bars do.")
-    st.header("Q1. What profiles exist, and how big are they?",
-              help="**Four care-pathway profiles** of US adults in 2024, built from need, social risk and how people use care "
+    pick = st.selectbox("Focus on a profile", ["All profiles"] + [SHORT[q] for q in PROFILES], key="focus", label_visibility="collapsed",
+                        format_func=lambda x: f"Focus: {x}")       # CSS lifts this into the top bar (see .st-key-focus)
+    focus = next((q for q in PROFILES if SHORT[q] == pick), None)        # None = all profiles
+    with tiles_box:
+        sd_row = q4[(q4.group == "Sick but disengaged") & (q4.measure == "pct_of_adults")].iloc[0]
+        size_hn = outc[(outc.profile == HN_) & (outc.metric == "pct_of_adults")].estimate.iloc[0]
+        cards = [(R_, f"{sp.loc[R_, 'share_of_high_cost_adults_pct']:.0f}% of the costliest adults are routine users",
+                  f"Targeting only the high-need profile would reach {sp.loc[HN_, 'share_of_high_cost_adults_pct']:.0f}%. Build an early-warning list."),
+                 (NC_, f"{sd_row.us_adults_millions:.1f} million sick adults had no care in 2024", "Reach out to them, uninsured adults first."),
+                 (HN_, f"{size_hn:.1f}% of adults hold {sp.loc[HN_, 'share_of_total_spend_pct']:.0f}% of all spending",
+                  "Assign care managers: hospital follow-up, medicine review, mental health screening.")]
+        for col, (prof, big, small) in zip(st.columns(3), cards):
+            dim = "opacity:0.35;" if focus not in (None, prof) else ""
+            col.markdown(f'<div class="dcard" style="{dim}border-left:6px solid {COLORS[prof]}">{badge(prof)}<b>{DECISIONS[prof][1]}</b>'
+                         f'<div class="big">{big}</div><div class="small">{small}</div></div>', unsafe_allow_html=True)
+        st.caption(f"MEPS 2024: {n_adults:,} adults, representing {millions:.0f} million US adults. The top 10% of spenders (above ${p90.group(1)} a year) "
+                   f"hold {top10} of all spending.")
+
+    st.header("Four profiles: one clearly apart, three on a gradient of need",
+              help="**Question 1. What profiles exist, and how many US adults are in each?**  \n**Focus:** the drop-down in the top bar dims every profile except the one you pick, in every chart on this page.  \nFour care-pathway profiles of US adults in 2024, built from need, social risk and how people use care "
                    "(acute vs routine), not from how much care they use.  \nAudience: clinical, operations. "
                    "Decision: which profiles deserve their own pathway.  \n\n" + scatter_note + "  \n\n" + ABOUT)
+    cmap = {q: (COLORS[q] if focus in (None, q) else faded(COLORS[q])) for q in PROFILES}      # dimmed unless in focus
     sizes = outc[(outc.metric == "pct_of_adults") & (outc.profile.isin(PROFILES))].set_index("profile").loc[PROFILES].reset_index()
+    for c in ("estimate", "ci_low", "ci_high"):
+        sizes[c] = sizes[c] / 100 * millions        # share of adults x total US adults represented = millions of adults
 
     q1_h = CHART_H + 50                      # one shared height so the three views line up
     c_scatter, c_bar, c_heat = st.columns([4, 3, 5])
     with c_scatter:
         cj = jittered_coords()
         fig = go.Figure()
-        for name in PROFILES:
+        for name in [q for q in PROFILES if q != focus] + ([focus] if focus else []):
             m = cj.profile == name
-            fig.add_trace(go.Scattergl(x=cj.pc1[m], y=cj.pc2[m], mode="markers", name=SHORT[name],
-                                       marker=dict(size=4, opacity=0.35, color=COLORS[name]),
+            op = 0.35 if focus is None else (0.75 if name == focus else 0.012)
+            fig.add_trace(go.Scattergl(x=cj.pc1[m], y=cj.pc2[m], mode="markers", name=SHORT[name], legendrank=PROFILES.index(name),
+                                       marker=dict(size=4, opacity=op, color=COLORS[name]),
                                        hovertemplate=name + "<extra></extra>"))
         fig.update_layout(title="How distinct are they? One dot = one adult", height=q1_h, margin=dict(t=46, b=10, l=10, r=10),
                           legend=dict(orientation="v", x=0.34, y=0.97, xanchor="left", yanchor="top", itemsizing="constant",
@@ -244,8 +294,8 @@ def page_patients():
         fig.update_yaxes(showticklabels=False)
         show(fig)
     with c_bar:
-        show(bar_ci(sizes, "profile", "estimate", "ci_low", "ci_high", COLORS, "How big? Share of US adults (%)",
-                    suffix="%", short=True, height=q1_h, wrap_width=8))
+        show(bar_ci(sizes, "profile", "estimate", "ci_low", "ci_high", cmap, "How big? US adults (millions)",
+                    fmt=".0f", suffix="M", short=True, height=q1_h, wrap_width=8))
     with c_heat:
         short_rows = {"mean_age": "Average age (years)", "n_chronic": "Chronic conditions (avg)", "n_limit": "Limitations (avg)",
                       "poor_phys": "Fair/poor physical health", "poor_ment": "Fair/poor mental health", "delay_care_cost": "Delayed care (cost)",
@@ -258,21 +308,28 @@ def page_patients():
         for k in mat.index:
             text.loc[k] = [f"{v * 100:.0f}%" if k in pct_keys else f"{v:.1f}" for v in mat.loc[k]]
         norm = mat.sub(mat.min(axis=1), axis=0).div((mat.max(axis=1) - mat.min(axis=1)).replace(0, 1), axis=0)
-        fig = go.Figure(go.Heatmap(z=norm.values, x=PROFILES, y=[short_rows[k] for k in mat.index], text=text.values,
-                                   texttemplate="%{text}", colorscale=[[0, "#ffffff"], [1, SLATE_LIGHT]], showscale=False, hoverinfo="skip"))
-        fig.update_layout(title="What are they like? (colour compares each row)", height=q1_h,
+        # One trace per profile, so each column can use its own colour (white = lowest in the row, full colour = highest)
+        rows_lbl = [short_rows[k] for k in mat.index]
+        fig = go.Figure()
+        for j, q in enumerate(PROFILES):
+            fig.add_trace(go.Heatmap(z=norm[[q]].values, x0=j, dx=1, y=rows_lbl, text=text.values[:, [j]], texttemplate="%{text}",
+                                     colorscale=[[0, "#ffffff"], [1, COLORS[q]]], zmin=0, zmax=1, showscale=False, hoverinfo="skip",
+                                     xgap=3))
+        fig.update_layout(title="What are they like? (darker = higher in that row)", height=q1_h,
                           margin=dict(t=46, b=10, l=10, r=10), yaxis=dict(autorange="reversed"))
-        show(style_x(fig, PROFILES, short=True))
+        fig.update_xaxes(tickmode="array", tickvals=list(range(len(PROFILES))), ticktext=[wrap(SHORT[q], 13) for q in PROFILES],
+                         tickangle=0, tickfont=dict(size=11), range=[-0.5, len(PROFILES) - 0.5])   # numeric axis: one heat-map trace per profile column
+        for i, q in enumerate(PROFILES):
+            if focus not in (None, q):
+                fig.add_shape(type="rect", xref="x", yref="paper", x0=i - 0.5, x1=i + 0.5, y0=0, y1=1,
+                              fillcolor="rgba(255,255,255,0.78)", line_width=0, layer="above")
+        show(fig)
 
     hq, hs = st.columns(2)       # even split, so the selector sits exactly above the chart it controls (the right-hand one)
-    hq.header("Q2 and Q3. How do care use and cost differ?", help="Audience: clinical, market access, commercial. Decision: where to focus first, and where to shift care from acute to routine.")
+    hq.header(f"Ⓐ Ⓒ Where the costliest adults sit: {sp.loc[R_, 'share_of_high_cost_adults_pct']:.0f}% in the routine group", help="Questions 2 and 3. How do care use and cost differ? Audience: clinical, market access, commercial. Decision: where to focus first, and where to shift care from acute to routine.")
     metric_names = {"pct_any_er": "Any ER visit (%)", "pct_any_inpatient": "Any inpatient stay (%)",
-                    "mean_er_visits": "ER visits per person", "mean_office_visits": "Office visits per person",
-                    "mean_rx_fills": "Prescription fills per person", "mean_spend_usd": "Average annual spending ($)",
-                    "median_spend_usd": "Median annual spending ($, no interval)", "pct_high_cost": "High-cost adults (% in profile)",
-                    "mean_out_of_pocket_usd": "Average out-of-pocket ($)",
-                    "out_of_pocket_share_of_spend_pct": "Out-of-pocket share of spending (%)",
-                    "pct_zero_spend": "No spending at all (%)"}
+                    "mean_office_visits": "Office visits per person", "mean_spend_usd": "Average annual spending ($)",
+                    "pct_high_cost": "High-cost adults (% in profile)"}
     label_to_key = {v: k for k, v in metric_names.items()}
     choice = label_to_key[hs.selectbox("Measure", list(label_to_key), label_visibility="collapsed")]
     sel = outc[(outc.metric == choice) & (outc.profile.isin(PROFILES))].set_index("profile").loc[PROFILES].reset_index()
@@ -288,16 +345,16 @@ def page_patients():
         fig = go.Figure()
         for prof in PROFILES:
             vals = [float(sp.loc[prof, col]) for col, _ in views]
-            fig.add_trace(go.Bar(name=SHORT[prof], y=[lab for _, lab in views], x=vals, orientation="h", marker_color=COLORS[prof],
+            fig.add_trace(go.Bar(name=SHORT[prof], y=[lab for _, lab in views], x=vals, orientation="h", marker_color=cmap[prof],
                                  text=[f"{v:.0f}%" if v >= 4 else "" for v in vals], textposition="inside", insidetextanchor="middle",
-                                 textfont=dict(color="white", size=12), constraintext="none",
+                                 textfont=dict(color="white" if focus in (None, prof) else TEXT, size=12), constraintext="none",
                                  hovertemplate=prof + ": %{x:.1f}%<extra></extra>"))
         fig.update_layout(barmode="stack", title="Where adults, spending and high-cost adults sit (%)",
                           height=CHART_H, margin=dict(t=50, b=10, l=10, r=10), xaxis=dict(range=[0, 100], ticksuffix="%"),
                           yaxis=dict(autorange="reversed"), legend=dict(orientation="h", y=-0.12, traceorder="normal"), bargap=0.3)
         show(fig)
     with c_measure:
-        show(bar_ci(sel, "profile", "estimate", "ci_low", "ci_high", COLORS, metric_names[choice], fmt=fmt,
+        show(bar_ci(sel, "profile", "estimate", "ci_low", "ci_high", cmap, metric_names[choice], fmt=fmt,
                     suffix="%" if unit == "%" else "", ref=ref))
 
 
@@ -420,8 +477,8 @@ def playbook_table():
         colr = COLORS.get(r.profile, DARK)
         share = str(r.share_of_adults).split(" (")[0]
         grp = (f'<td class="tipcell" style="border-left:6px solid {colr}" data-tip="{esc("How we would test it: " + r.test_design + "   |   Caution: " + r.caution)}">'
-               f'<b>{esc(r.profile)}</b><br><span class="muted">{esc(share)} of adults</span><br>{esc(r.who_they_are)}</td>')
-        act = f'<td class="tipcell" data-tip="{esc("Target: " + r.target)}"><b>{esc(r.action)}</b></td>'
+               f'{badge(r.profile)}<b>{esc(r.profile)}</b><br><span class="muted">{esc(share)} of adults</span><br>{esc(r.who_they_are)}</td>')
+        act = f'<td class="tipcell" data-tip="{esc("Target: " + r.target)}"><div class="dtitle">{esc(DECISIONS[r.profile][1])}</div>{esc(r.action)}</td>'
         rows.append("<tr>" + grp + act + f"<td>{esc(r.who_acts)}</td><td>{esc(r.when)}</td><td>{esc(r.kpi)}</td><td>{esc(r.starting_point)}</td></tr>")
     head = "".join(f"<th>{h}</th>" for h in ["Group", "What we do", "Who acts", "When", "How we know it works", "Where we start today (MEPS 2024)"])
     widths = "".join(f'<col style="width:{w}%">' for w in (22, 27, 13, 9, 13, 16))
@@ -482,11 +539,17 @@ def validation_dialog():
 # PAGE 2
 # ==================================================================================================
 def page_actions():
+    dis_m = q4[(q4.group == "Sick but disengaged") & (q4.measure == "pct_of_adults")].us_adults_millions.iloc[0]
+    uni = unmet[(unmet.dimension == "Insurance") & (unmet.group == "Uninsured")].iloc[0]
+    st.header(f"Ⓑ {dis_m:.1f} million sick adults had no care in 2024, most often the uninsured",
+              help="**Questions 4 and 5.** Q4 sizes the group, Q5 shows who is most affected. They use the same definition: high need and no contact with care all year.  \n\n" + ABOUT)
+    st.caption(f"{uni.pct_no_contact:.0f}% of uninsured high-need adults had no care contact, against {uni.rest_of_high_need_pct:.0f}% of other high-need adults. "
+               f"Left: how many they are and how they differ. Right: which groups are most affected, before and after adjusting for the other factors.")
     left, right = st.columns([4, 8], gap="large")
 
     # ---- Q4 (left)
     with left:
-        st.header("Q4. Who is sick but had no care?",
+        st.subheader("How many are they, and how do they differ?",
                   help="**Sick** = high need: 2 or more chronic conditions, or any functional limitation, or fair/poor physical health (all from survey answers). "
                        "This is a broad definition.  \n**No care** = no office, outpatient, ER or hospital visit during 2024. It does not mean 'came once and "
                        "did not return'. Prescription fills do not count as contact, so some of these adults still fill prescriptions.  \n"
@@ -543,7 +606,7 @@ def page_actions():
     # ---- Q5 (right)
     with right:
         h5, b5 = st.columns([3, 1])
-        h5.header("Q5. Do some groups go without care, even after adjusting?", help=Q5_HELP)
+        h5.subheader("Who is most affected? Observed and adjusted", help=Q5_HELP)
         if b5.button("Detail by profile", width="stretch"):
             detail_dialog()
         show(unmet_observed_vs_adjusted())
@@ -552,7 +615,7 @@ def page_actions():
 
     # ---- Q7 (full width)
     h, b = st.columns([5, 2])
-    h.header("Q7. What do we do for each profile?", help="Audience: all. Decision: operational plan. Actions are proposals to test; targets are left to the clinical and operations owners. MEPS shows who and how many, not what works. Hover a group name to see how we would test the action and the main caution; hover the action to see who sets the target.")
+    h.header("What we do: three decisions, one pilot and an equity check", help="Question 7. What do we do for each profile? Audience: all. Decision: operational plan. Actions are proposals to test; targets are left to the clinical and operations owners. MEPS shows who and how many, not what works. Hover a group name to see how we would test the action and the main caution; hover the action to see who sets the target.")
     if b.button("Validation and data readiness", width="stretch"):
         validation_dialog()
     st.caption("Read each row from left to right: who the group is, what we do, who acts, when, how we know it works, and where we start today. "
@@ -565,6 +628,6 @@ def page_actions():
 # ==================================================================================================
 navigation = st.navigation(
     [st.Page(page_patients, title="Who are our patients?", url_path="patients", default=True),
-     st.Page(page_actions, title="What do we do, and is it fair?", url_path="actions")],
+     st.Page(page_actions, title="Who is missed, and what do we do?", url_path="actions")],
     position="top")
 navigation.run()
