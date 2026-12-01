@@ -1,0 +1,41 @@
+folder,file,fed_to_dashboard,dashboard_page,dashboard_element,what_it_is,rows,columns
+01_readiness,readiness_gate.csv,YES,"1. Who are our patients?; 2. What do we do, and is it fair?","Top row (top-10% share, threshold); validation pop-up",The 24 data readiness checks with pass or flag,24,6
+01_readiness,readiness_waterfall.csv,YES,1. Who are our patients?,"Top row: people analysed, US adults represented","Cohort steps: all people, adults, analysis cohort",3,4
+03_profiles,profiles_description.csv,YES,1. Who are our patients?,Q1 heat map 'What are they like?',Average characteristics and size of each profile,4,17
+03_profiles,profiles_pca_coords.csv,YES,1. Who are our patients?,"Q1 scatter, one dot per adult",Two-axis coordinates of each adult for the scatter plot,15126,4
+03_profiles,profiles_pca_loadings.csv,YES,1. Who are our patients?,"Q1 scatter, what the axes mean (help text)",How each input drives the two scatter axes,9,3
+03_profiles,profiles_pca_variance.csv,YES,1. Who are our patients?,"Q1 scatter, share of variation shown (help text)",Share of variation captured by each scatter axis,2,2
+04_validation,cluster_imputation_check.csv,YES,"2. What do we do, and is it fair?","Validation pop-up, filled-in values by profile",Share of each profile with filled-in values,4,3
+04_validation,cluster_k_selection.csv,YES,"2. What do we do, and is it fair?","Validation pop-up, choosing the number of profiles",Stability and silhouette for each number of profiles,7,8
+04_validation,cluster_profile_stability.csv,YES,"2. What do we do, and is it fair?","Validation pop-up, stability by profile",How stable each profile is across resamples,4,4
+04_validation,cluster_validation.csv,YES,"2. What do we do, and is it fair?",Validation and data readiness pop-up,"Silhouette, stability and agreement with other methods",10,2
+05_outcomes,outcomes_by_profile.csv,YES,1. Who are our patients?,Q1 size bars; Q2/Q3 measure chart with selector,"Cost, ER use and other outcomes per profile, with intervals",70,6
+05_outcomes,q4_sick_disengaged.csv,YES,"2. What do we do, and is it fair?",Q4 funnel and comparison chart,"Sick-but-disengaged adults: size, traits and comparison group",17,7
+05_outcomes,spend_concentration.csv,YES,1. Who are our patients?,"Q3 stacked bars: adults, spending, high-cost adults","Each profile's share of adults, spending and high-cost adults",4,6
+06_fairness,fairness_profile_mix.csv,YES,"2. What do we do, and is it fair?",Q5 'Detail by profile' pop-up,Share of each group falling in each profile,76,10
+06_fairness,fairness_unmet_need.csv,YES,"2. What do we do, and is it fair?",Q5 'Detail by profile' pop-up,"No-contact gap among high-need adults, by group",19,9
+06_fairness,fairness_unmet_observed_vs_adjusted.csv,YES,"2. What do we do, and is it fair?","Q5 chart, observed vs adjusted","No-contact rate by group, observed and adjusted",19,12
+06_fairness,fairness_within_profile.csv,YES,"2. What do we do, and is it fair?",Q5 'Detail by profile' pop-up,ER use and spending gaps by group within each profile,114,11
+07_playbook,playbook.csv,YES,"2. What do we do, and is it fair?",Q7 table,"Proposed action, owner, timing, KPI and baseline per profile",5,14
+00_source,meps_data_dictionary.csv,no,,,Plain-English meaning and role of each extract column,39,6
+00_source,meps_extract_2024.csv,no,,,"Short list of 39 columns from the MEPS file, raw codes",19140,39
+00_source,meps_variable_catalogue.csv,no,,,Every column in the MEPS file with its official label,1615,6
+01_readiness,readiness_circularity.csv,no,,,Correlation of visit counts with spending (leakage screen),6,3
+01_readiness,readiness_missing_codes.csv,no,,,Share of missing codes per column and how each is handled,21,8
+01_readiness,readiness_outcomes.csv,no,,,"Outcome counts and rates (ER, inpatient, high-cost, zero spend)",4,3
+01_readiness,readiness_representation.csv,no,,,Group sizes and event counts for the fairness groups,19,8
+01_readiness,readiness_zero_weight.csv,no,,,How zero-weight adults differ from the analysis cohort,2,6
+02_features,features_care_pattern.csv,no,,,"Counts of people by care pattern (no contact, routine only, ...)",4,5
+02_features,features_circularity.csv,no,,,Circularity re-screen after the features were built,9,4
+02_features,features_imputation_log.csv,no,,,"Which values were filled in, and how many",20,4
+02_features,features_person_level.csv,no,,,One row per adult with engineered features,15126,38
+02_features,features_summary.csv,no,,,Summary statistics of the clustering inputs,14,3
+03_profiles,scored_person_level.csv,no,,,One row per adult with features and assigned profile,15126,40
+04_validation,cluster_k5_sensitivity.csv,no,,,Result of using 5 profiles instead of 4,5,7
+06_fairness,fairness_adjusted_bootstrap_check.csv,no,,,Survey-bootstrap check of the adjusted race results,4,7
+06_fairness,fairness_adjusted_race_standardised.csv,no,,,Adjusted no-contact rate by race (standardised),5,4
+06_fairness,fairness_adjusted_unmet_need.csv,no,,,Odds ratios from the adjusted no-contact model,18,6
+08_sensitivity,sensitivity_high_cost_threshold.csv,no,,,Results with other definitions of high-cost,12,5
+08_sensitivity,sensitivity_q4_definition.csv,no,,,Results with other definitions of sick but disengaged,3,6
+08_sensitivity,sensitivity_scaling.csv,no,,,Profile stability with other input scalings,3,7
+08_sensitivity,sensitivity_zero_weight.csv,no,,,Results when zero-weight adults are included,4,3

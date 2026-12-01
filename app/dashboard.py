@@ -1,7 +1,7 @@
 """Care pathway profiles for US adults (MEPS 2024): interactive dashboard.
 
 Run from the project folder:   streamlit run app/dashboard.py
-Reads only the CSV tables exported by notebooks/meps_pathways.py (folder: outputs/).
+Reads only the CSV tables exported by notebooks/meps_pathways.py (folder: outputs/, one sub-folder per stage).
 """
 import html
 import re
@@ -24,31 +24,39 @@ PROFILES = ["Established routine users", "No contact, mostly low need", "High ne
 # --- Palette: built around #32839f (teal) and #dbeff3 (light teal) on white -------------------------
 TEAL, LIGHT, DARK, TEXT = "#32839f", "#dbeff3", "#1d4a5c", "#1d3b47"
 BRICK, AMBER, GREY, PALE_GREY = "#c4573f", "#e3a63b", "#9aa9b0", "#c9d5da"
+VIOLET = "#7b68a6"
+SLATE, SLATE_LIGHT = "#4a5d68", "#7f9aa6"      # neutral shades for anything that is not a profile (gaps, validation lines, heat map)
 GRID = "#e8f1f4"
 SHORT = {"Established routine users": "Routine users", "No contact, mostly low need": "No contact",
          "High need, acute-heavy": "High need", "Social risk, higher ER use": "Social risk"}   # used where space is tight
-COLORS = {"Established routine users": TEAL, "No contact, mostly low need": GREY,
+# One colour per profile, used for that profile on every chart and table, and for nothing else:
+#   Routine users = teal, No contact = violet, High need = brick red, Social risk = amber.
+COLORS = {"Established routine users": TEAL, "No contact, mostly low need": VIOLET,
           "High need, acute-heavy": BRICK, "Social risk, higher ER use": AMBER, "All adults": DARK}
 
 
 # --- Data ---------------------------------------------------------------------------------------
 @st.cache_data
 def load(name):
-    return pd.read_csv(OUT / f"{name}.csv")
+    """Read outputs/<stage folder>/<name>.csv. The stage folder is found by name, so a table can move between folders."""
+    matches = sorted(OUT.glob(f"*/{name}.csv"))
+    if not matches:
+        raise FileNotFoundError(2, "No such file", f"{name}.csv")
+    return pd.read_csv(matches[0])
 
 
 try:
     desc, outc, spend = load("profiles_description"), load("outcomes_by_profile"), load("spend_concentration")
     q4, mix = load("q4_sick_disengaged"), load("fairness_profile_mix")
     within, unmet = load("fairness_within_profile"), load("fairness_unmet_need")
-    adj, std, pb = load("fairness_adjusted_unmet_need"), load("fairness_adjusted_race_standardised"), load("playbook")
+    pb = load("playbook")
     val, ksel, gate = load("cluster_validation"), load("cluster_k_selection"), load("readiness_gate")
     pstab = load("cluster_profile_stability")
     wf, imp = load("readiness_waterfall"), load("cluster_imputation_check")
     coords_raw, loadings, pvar = load("profiles_pca_coords"), load("profiles_pca_loadings"), load("profiles_pca_variance")
     ua = load("fairness_unmet_observed_vs_adjusted")
 except FileNotFoundError as e:
-    st.error(f"Missing output table: {e.filename}. Run notebooks/meps_pathways.py first.")
+    st.error(f"Missing output table: {Path(str(e.filename)).name}. Run notebooks/meps_pathways.py first.")
     st.stop()
 
 for t in (mix, within, unmet):
@@ -105,7 +113,7 @@ h2, [data-testid="stHeading"] h2 {{ margin-top: 0.2rem; font-size: 1.4rem !impor
 @media (max-width: 1100px) {{ [data-testid="stToolbar"] > div > div:first-child::before {{ font-size: 0.95rem; }} }}
 @media (max-width: 800px) {{ [data-testid="stToolbar"] > div > div:first-child::before {{ display: none; }} }}
 /* Playbook table: two lines per cell, full text on hover */
-.pb {{ width: 100%; border-collapse: collapse; font-size: 0.8rem; table-layout: fixed; }}
+.pb {{ width: 100%; border-collapse: collapse; font-size: 0.84rem; table-layout: fixed; }}
 .pb th {{ background: {LIGHT}; color: {DARK}; text-align: left; padding: 6px 8px; font-weight: 700; }}
 .pb td {{ padding: 6px 8px; border-bottom: 1px solid {PALE_GREY}; vertical-align: top; position: relative; }}
 .pb .clamp {{ display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }}
@@ -152,9 +160,10 @@ FLAG_RULE = ("A group is flagged when the 99% interval excludes no difference AN
 
 Q5_HELP = ("**How to read the chart:** each dot is the share of high-need adults who had no contact with care all year. "
            "Left: as observed. Right: what we would expect if every high-need adult had the same mix of the other factors "
-           "(age, insurance, income, sex, race), which shows whether a gap is explained by them. Red = clearly above the average for all "
-           "high-need adults (the interval excludes it and the gap is at least 5 points), blue = clearly below, light red or light blue = "
-           "statistically different but by less than 5 points, grey = no clear difference, pale grey = fewer than 100 high-need people. Whiskers are 99% intervals. 'No contact' is a proxy for unmet need: some people with an old "
+           "(age, insurance, income, sex, race), which shows whether a gap is explained by them. A dot to the right of the dashed line means more "
+           "adults without care than average, to the left means fewer. Dark dot = clearly different from the average for all high-need adults "
+           "(the interval excludes it and the gap is at least 5 points), medium dot = statistically different but by less than 5 points, "
+           "light dot = no clear difference, hollow dot = fewer than 100 high-need people. Whiskers are 99% intervals. 'No contact' is a proxy for unmet need: some people with an old "
            "diagnosis may be stable and not need a visit. The adjustment omits language, immigration status, region and severity.  \n\n"
            "**Detail by profile (button):** profile mix, ER use and spending within each profile. Flag rule: " + FLAG_RULE)
 
@@ -250,7 +259,7 @@ def page_patients():
             text.loc[k] = [f"{v * 100:.0f}%" if k in pct_keys else f"{v:.1f}" for v in mat.loc[k]]
         norm = mat.sub(mat.min(axis=1), axis=0).div((mat.max(axis=1) - mat.min(axis=1)).replace(0, 1), axis=0)
         fig = go.Figure(go.Heatmap(z=norm.values, x=PROFILES, y=[short_rows[k] for k in mat.index], text=text.values,
-                                   texttemplate="%{text}", colorscale=[[0, "#ffffff"], [1, TEAL]], showscale=False, hoverinfo="skip"))
+                                   texttemplate="%{text}", colorscale=[[0, "#ffffff"], [1, SLATE_LIGHT]], showscale=False, hoverinfo="skip"))
         fig.update_layout(title="What are they like? (colour compares each row)", height=q1_h,
                           margin=dict(t=46, b=10, l=10, r=10), yaxis=dict(autorange="reversed"))
         show(style_x(fig, PROFILES, short=True))
@@ -274,13 +283,19 @@ def page_patients():
     c_spend, c_measure = st.columns(2)
     with c_spend:
         sp = spend.set_index("profile").loc[PROFILES]
+        views = [("pct_of_adults", "Share of<br>US adults"), ("share_of_total_spend_pct", "Share of all<br>spending"),
+                 ("share_of_high_cost_adults_pct", "Share of the<br>high-cost adults")]
         fig = go.Figure()
-        for col, nm, colr in [("pct_of_adults", "Share of adults", GREY), ("share_of_total_spend_pct", "Share of all spending", TEAL),
-                              ("share_of_high_cost_adults_pct", "Share of high-cost adults", BRICK)]:
-            fig.add_trace(go.Bar(name=nm, x=PROFILES, y=sp[col], marker_color=colr, text=[f"{v:.0f}%" for v in sp[col]], textposition="outside"))
-        fig.update_layout(barmode="group", title="Where the spending and the high-cost adults sit (%)", height=CHART_H,
-                          margin=dict(t=50, b=10, l=10, r=10), legend=dict(orientation="h", y=-0.3), yaxis_title=None)
-        show(style_x(fig, PROFILES))
+        for prof in PROFILES:
+            vals = [float(sp.loc[prof, col]) for col, _ in views]
+            fig.add_trace(go.Bar(name=SHORT[prof], y=[lab for _, lab in views], x=vals, orientation="h", marker_color=COLORS[prof],
+                                 text=[f"{v:.0f}%" if v >= 4 else "" for v in vals], textposition="inside", insidetextanchor="middle",
+                                 textfont=dict(color="white", size=12), constraintext="none",
+                                 hovertemplate=prof + ": %{x:.1f}%<extra></extra>"))
+        fig.update_layout(barmode="stack", title="Where adults, spending and high-cost adults sit (%)",
+                          height=CHART_H, margin=dict(t=50, b=10, l=10, r=10), xaxis=dict(range=[0, 100], ticksuffix="%"),
+                          yaxis=dict(autorange="reversed"), legend=dict(orientation="h", y=-0.12, traceorder="normal"), bargap=0.3)
+        show(fig)
     with c_measure:
         show(bar_ci(sel, "profile", "estimate", "ci_low", "ci_high", COLORS, metric_names[choice], fmt=fmt,
                     suffix="%" if unit == "%" else "", ref=ref))
@@ -328,13 +343,13 @@ def fairness_scorecard(dim):
             if flag == "too thin":
                 txt[i, j], hov[i, j] = "thin", tip + " . Too few people to judge."
             else:
-                z[i, j] = float(np.clip(scale, -1, 1)) if flagged else 0.0     # colour only flagged gaps
+                z[i, j] = abs(float(np.clip(scale, -1, 1))) if flagged else 0.0     # colour only flagged gaps; darker = bigger gap, the sign is in the text
                 txt[i, j], hov[i, j] = label + ("*" if flagged else ""), tip
             hov[i, j] = "<br>".join(textwrap.wrap(hov[i, j], 58))
     fig = go.Figure(go.Heatmap(z=z, x=list(range(len(cols))), y=groups, text=txt, texttemplate="%{text}", hovertext=hov,
                                hovertemplate="%{hovertext}<extra></extra>", hoverlabel=dict(align="left", bgcolor="white", font=dict(color=TEXT, size=12)),
-                               zmin=-1, zmax=1, showscale=False,
-                               colorscale=[[0, TEAL], [0.5, "#ffffff"], [1, BRICK]], xgap=2, ygap=2))
+                               zmin=0, zmax=1, showscale=False,
+                               colorscale=[[0, "#ffffff"], [1, SLATE]], xgap=2, ygap=2))
     for x0, x1, name in [(0, 3, "Share of group in profile<br>vs overall (points)"), (4, 4, "Unmet need<br>(points)"),
                          (5, 7, "ER visit gap within<br>profile (points)"), (8, 10, "Spending gap within<br>profile ($ thousand)")]:
         fig.add_annotation(x=(x0 + x1) / 2, y=1.0, yref="paper", yanchor="bottom", text=f"<b>{name}</b>", showarrow=False, font=dict(size=11, color=DARK))
@@ -358,24 +373,27 @@ def unmet_observed_vs_adjusted():
                                         "If the other factors were equal (adjusted)"))
     for c, (est, lo, hi, flag, tag) in enumerate([("observed_pct", "obs_lo", "obs_hi", "obs_flag", "Observed"),
                                                   ("adjusted_pct", "adj_lo", "adj_hi", "adj_flag", "Adjusted")], start=1):
-        # solid = interval excludes the average AND gap of 5+ points (the notebook's flag); light = interval excludes the average but the gap is smaller
-        cats = ["thin" if f == "too thin" else f if f in ("above", "below") else
-                "slightly above" if l > overall else "slightly below" if h < overall else "none"
+        # dark = interval excludes the average AND gap of 5+ points (the notebook's flag); medium = interval excludes the average but the gap
+        # is smaller. Direction is shown by the position left or right of the dashed line, so no profile colour is used here.
+        cats = ["thin" if f == "too thin" else "clear" if f in ("above", "below") else
+                "slight" if (l > overall or h < overall) else "none"
                 for f, l, h in zip(d[flag], d[lo], d[hi])]
-        shade = {"above": BRICK, "slightly above": "#e29a85", "below": TEAL, "slightly below": "#8fc1d1", "thin": PALE_GREY, "none": GREY}
+        shade = {"clear": DARK, "slight": SLATE_LIGHT, "none": PALE_GREY, "thin": "white"}
         colors = [shade[c_] for c_ in cats]
+        outline = [GREY if c_ == "thin" else shade[c_] for c_ in cats]
         hover = [f"{tag}: {g}: {e:.1f}% had no contact (99% interval {l:.1f} to {h:.1f}; {int(n)} high-need people)"
                  for g, e, l, h, n in zip(d.group, d[est], d[lo], d[hi], d.high_need_people)]
-        fig.add_trace(go.Scatter(x=d[est], y=y, mode="markers", marker=dict(color=colors, size=9), showlegend=False,
+        fig.add_trace(go.Scatter(x=d[est], y=y, mode="markers", marker=dict(color=colors, size=9, line=dict(color=outline, width=1.5)), showlegend=False,
                                  error_x=dict(type="data", symmetric=False, array=d[hi] - d[est], arrayminus=d[est] - d[lo],
                                               color="#8a9aa0", thickness=1.3, width=3),
                                  hovertext=hover, hovertemplate="%{hovertext}<extra></extra>"), row=1, col=c)
         fig.add_trace(go.Scatter(x=[66] * len(d), y=y, mode="text", text=[f"{v:.0f}%" for v in d[est]], textposition="middle right",
                                  textfont=dict(color=DARK, size=11), hoverinfo="skip", showlegend=False), row=1, col=c)
         fig.add_vline(x=overall, line_dash="dash", line_color=DARK, row=1, col=c)
-    for name, colr in [("clearly above average", BRICK), ("slightly above", "#e29a85"), ("no clear difference", GREY),
-                       ("slightly below", "#8fc1d1"), ("clearly below", TEAL)]:
-        fig.add_trace(go.Scatter(x=[None], y=[None], mode="markers", marker=dict(color=colr, size=9), name=name), row=1, col=1)
+    for name, colr in [("clearly different from average (5+ points)", DARK), ("different, but by less than 5 points", SLATE_LIGHT),
+                       ("no clear difference", PALE_GREY), ("fewer than 100 people", "white")]:
+        fig.add_trace(go.Scatter(x=[None], y=[None], mode="markers", name=name,
+                                 marker=dict(color=colr, size=9, line=dict(color=GREY if colr == "white" else colr, width=1.5))), row=1, col=1)
     fig.update_layout(height=96 + 22 * len(d), showlegend=True, margin=dict(t=40, b=10, l=10, r=10),
                       legend=dict(orientation="h", x=0.5, xanchor="center", y=-0.07, yanchor="top", font=dict(size=11)))
     fig.update_xaxes(range=[0, 74], tickvals=[0, 20, 40, 60], ticksuffix="%")
@@ -388,26 +406,25 @@ def unmet_observed_vs_adjusted():
 def detail_dialog():
     dim = st.radio("Compare by", list(mix.dimension.unique()), horizontal=True)
     show(fairness_scorecard(dim))
-    st.caption("Only flagged gaps are coloured (red = higher, blue = lower); * = flagged; thin = fewer than 100 people. Hover a cell for numbers and the 99% interval. " + FLAG_RULE)
+    st.caption("Only flagged gaps are coloured (darker = bigger gap; the + or - in the cell gives the direction); * = flagged; thin = fewer than 100 people. Hover a cell for numbers and the 99% interval. " + FLAG_RULE)
 
 
 def playbook_table():
-    """Q7 as one table. Every cell shows two lines; hover a cell to read it in full (profile cell: test design and caution)."""
+    """Q7 as one table, read left to right: who the group is, what we do, who acts, when, how we know it works, where we start.
+    Text is shown in full. Hover the group name for how we would test the action and the main caution."""
     def esc(x):
         return html.escape(str(x), quote=True)
 
-    def cell(text, tip=None):
-        return f'<td class="tipcell" data-tip="{esc(tip if tip is not None else text)}"><div class="clamp">{esc(text)}</div></td>'
     rows = []
     for _, r in pb.iterrows():
         colr = COLORS.get(r.profile, DARK)
         share = str(r.share_of_adults).split(" (")[0]
-        prof = (f'<td class="tipcell" style="border-left:5px solid {colr}" data-tip="{esc("How we would test it: " + r.test_design + "   |   Caution: " + r.caution)}">'
-                f'<b>{esc(r.profile)}</b><br><span class="muted">{esc(share)} of adults &#9888; hover</span></td>')
-        rows.append("<tr>" + prof + cell(r.who_acts) + cell(r.what_changes) + cell(r.when)
-                    + cell(r.kpi, f"KPI: {r.kpi}   |   Baseline (MEPS 2024): {r.baseline}   |   Target: {r.target}") + cell(r.baseline) + "</tr>")
-    head = "".join(f"<th>{h}</th>" for h in ["Profile", "Who acts", "What changes", "When", "KPI", "Baseline (MEPS 2024)"])
-    widths = "".join(f'<col style="width:{w}%">' for w in (15, 15, 27, 10, 14, 19))
+        grp = (f'<td class="tipcell" style="border-left:6px solid {colr}" data-tip="{esc("How we would test it: " + r.test_design + "   |   Caution: " + r.caution)}">'
+               f'<b>{esc(r.profile)}</b><br><span class="muted">{esc(share)} of adults</span><br>{esc(r.who_they_are)}</td>')
+        act = f'<td class="tipcell" data-tip="{esc("Target: " + r.target)}"><b>{esc(r.action)}</b></td>'
+        rows.append("<tr>" + grp + act + f"<td>{esc(r.who_acts)}</td><td>{esc(r.when)}</td><td>{esc(r.kpi)}</td><td>{esc(r.starting_point)}</td></tr>")
+    head = "".join(f"<th>{h}</th>" for h in ["Group", "What we do", "Who acts", "When", "How we know it works", "Where we start today (MEPS 2024)"])
+    widths = "".join(f'<col style="width:{w}%">' for w in (22, 27, 13, 9, 13, 16))
     st.markdown(f'<table class="pb"><colgroup>{widths}</colgroup><thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table>',
                 unsafe_allow_html=True)
 
@@ -446,9 +463,9 @@ def validation_dialog():
         st.table(gate[gate.status != "PASS"][["area", "check", "result", "note"]].set_index("check"))
     with v2:
         fig = go.Figure()
-        fig.add_trace(go.Scatter(x=ksel.k, y=ksel.stability_mean, name="Stability (average)", mode="lines+markers", line=dict(color=TEAL)))
-        fig.add_trace(go.Scatter(x=ksel.k, y=ksel.stability_worst, name="Stability (worst)", mode="lines+markers", line=dict(dash="dot", color="#7fb7c9")))
-        fig.add_trace(go.Scatter(x=ksel.k, y=ksel.silhouette, name="Silhouette", mode="lines+markers", line=dict(color=BRICK)))
+        fig.add_trace(go.Scatter(x=ksel.k, y=ksel.stability_mean, name="Stability (average)", mode="lines+markers", line=dict(color=DARK)))
+        fig.add_trace(go.Scatter(x=ksel.k, y=ksel.stability_worst, name="Stability (worst)", mode="lines+markers", line=dict(dash="dot", color=SLATE_LIGHT)))
+        fig.add_trace(go.Scatter(x=ksel.k, y=ksel.silhouette, name="Silhouette", mode="lines+markers", line=dict(dash="dash", color=SLATE), marker=dict(symbol="diamond")))
         fig.add_vline(x=4, line_dash="dash", annotation_text="chosen k = 4")
         fig.update_layout(title="Choosing the number of profiles", height=CHART_H - 30, margin=dict(t=50, b=10, l=10, r=10),
                           xaxis_title="Number of profiles", legend=dict(orientation="h", y=-0.25))
@@ -469,26 +486,59 @@ def page_actions():
 
     # ---- Q4 (left)
     with left:
-        st.header("Q4. Who is sick but not getting care?", help="High need = 2+ chronic conditions, or any limitation, or fair/poor physical health; and no contact with care all year. The priority group also faces an access barrier (uninsured or delayed care because of cost). Audience: clinical, operations. Decision: outreach and access programs.  \n\n" + ABOUT)
-        a = q4[q4.measure == "pct_of_adults"].set_index("group")
-        sdr, prr = a.loc["Sick but disengaged"], a.loc["Priority (plus access barrier)"]
-        k1, k2 = st.columns(2)
-        k1.metric("Sick but disengaged", f"{sdr.estimate:.1f}% ({sdr.us_adults_millions:.1f}M)", help="Share of US adults, and in brackets the number of US adults in millions.")
-        k2.metric("Priority (access barrier)", f"{prr.estimate:.1f}% ({prr.us_adults_millions:.1f}M)", help="Sick but disengaged AND uninsured or delayed care because of cost. Share of US adults, and millions of adults.")
-        k3, k4 = st.columns(2)
-        k3.metric("95% interval", f"{sdr.ci_low:.1f}% to {sdr.ci_high:.1f}%", help="Where the true share plausibly lies, given that MEPS is a sample.")
-        k4.metric("Priority: people", f"{int(prr.people_in_sample)}", help="Number of people in the sample who are in the priority group. A small group, so estimates for it have wide intervals.")
-        comp = q4[(q4.group == "Sick but disengaged") & (q4.measure != "pct_of_adults")].copy()
-        comp["label"] = comp.measure.str.replace("pct_", "", regex=False).str.capitalize()
-        comp = comp.sort_values("estimate")
-        fig = go.Figure(go.Bar(y=comp.label, x=comp.estimate, orientation="h", marker_color=TEAL,
-                               error_x=dict(type="data", symmetric=False, array=comp.ci_high - comp.estimate, arrayminus=comp.estimate - comp.ci_low),
-                               hovertemplate="%{y}: %{x:.1f}%<extra></extra>"))
-        fig.add_trace(go.Scatter(y=comp.label, x=comp.ci_high, mode="text", text=[f"  {v:.0f}%" for v in comp.estimate],
-                                 textposition="middle right", hoverinfo="skip"))
-        fig.update_layout(title="Who they are (% of the group)", height=CHART_H + 60, margin=dict(t=46, b=10, l=10, r=40),
-                          xaxis_title=None, yaxis_title=None, showlegend=False, xaxis_range=[0, 85])
+        st.header("Q4. Who is sick but had no care?",
+                  help="**Sick** = high need: 2 or more chronic conditions, or any functional limitation, or fair/poor physical health (all from survey answers). "
+                       "This is a broad definition.  \n**No care** = no office, outpatient, ER or hospital visit during 2024. It does not mean 'came once and "
+                       "did not return'. Prescription fills do not count as contact, so some of these adults still fill prescriptions.  \n"
+                       "**Priority group** = also uninsured, or delayed care because of cost.  \n"
+                       "'No contact' is a proxy for unmet need: some people may be stable and not need a visit. "
+                       "Audience: clinical, operations. Decision: outreach and access programs.  \n\n" + ABOUT)
+        callout("<b>Sick</b> = 2+ chronic conditions, a functional limitation, or fair/poor health. "
+                "<b>No care</b> = not one office, outpatient, ER or hospital visit in all of 2024 (not &ldquo;came once and did not return&rdquo;).")
+        g = q4[q4.measure == "pct_of_adults"].set_index("group")
+        sick, dis, pri = g.loc["High need (any contact)"], g.loc["Sick but disengaged"], g.loc["Priority (plus access barrier)"]
+        steps = [("Sick adults", sick, SLATE_LIGHT), ("Sick, no care<br>in 2024", dis, COLORS["No contact, mostly low need"]),
+                 ("...and uninsured or<br>delayed care for cost", pri, COLORS["No contact, mostly low need"])]
+        fig = go.Figure(go.Bar(
+            y=[t[0] for t in steps], x=[t[1].estimate for t in steps], orientation="h", marker_color=[t[2] for t in steps], width=0.6,
+            error_x=dict(type="data", symmetric=False, array=[t[1].ci_high - t[1].estimate for t in steps],
+                         arrayminus=[t[1].estimate - t[1].ci_low for t in steps], color="#5f6f78", thickness=1.2, width=3),
+            hovertemplate="%{y}<br>%{x:.1f}% of US adults (95% interval %{customdata[0]:.1f} to %{customdata[1]:.1f})<extra></extra>",
+            customdata=[[t[1].ci_low, t[1].ci_high] for t in steps]))
+        fig.add_trace(go.Scatter(y=[t[0] for t in steps], x=[t[1].ci_high for t in steps], mode="text", hoverinfo="skip",
+                                 text=[f"  {t[1].estimate:.0f}% ({t[1].us_adults_millions:.0f}M)" if t[1].estimate >= 10 else
+                                       f"  {t[1].estimate:.1f}% ({t[1].us_adults_millions:.1f}M)" for t in steps], textposition="middle right"))
+        fig.update_layout(title="% of US adults (millions in brackets)", height=190, margin=dict(t=40, b=10, l=10, r=10),
+                          showlegend=False, xaxis=dict(range=[0, sick.estimate * 1.75], ticksuffix="%"), yaxis=dict(autorange="reversed"))
         show(fig)
+        st.caption(f"About 1 in {round(sick.estimate / dis.estimate)} sick adults had no care contact in 2024. "
+                   f"Priority group: {int(pri.people_in_sample)} people in the sample, so its interval is wide.")
+
+        # How do they differ from sick adults who did get care?
+        trait_names = {"uninsured": "Uninsured", "delayed care for cost": "Delayed care for cost", "fair/poor physical health": "Fair/poor physical health",
+                       "2+ chronic conditions": "2+ chronic conditions", "any prescription fill": "Filled any prescription",
+                       "income below low-income band": "Low income or poor"}
+        no_care = q4[q4.group == "Sick but disengaged"].set_index("measure")
+        had_care = q4[q4.group == "High need, with contact"].set_index("measure")
+        traits = [k for k in trait_names if f"pct_{k}" in no_care.index]
+        traits.sort(key=lambda k: abs(no_care.loc[f"pct_{k}", "estimate"] - had_care.loc[f"pct_{k}", "estimate"]), reverse=True)
+        labels = [trait_names[k] for k in traits]
+        fig = go.Figure()
+        for nm, tbl, colr in [("Sick, had care", had_care, GREY), ("Sick, no care in 2024", no_care, COLORS["No contact, mostly low need"])]:
+            r = tbl.loc[[f"pct_{k}" for k in traits]]
+            fig.add_trace(go.Scatter(
+                y=labels, x=r.estimate, mode="markers", name=nm, marker=dict(color=colr, size=10),
+                error_x=dict(type="data", symmetric=False, array=r.ci_high - r.estimate, arrayminus=r.estimate - r.ci_low, color=colr, thickness=1.2, width=3),
+                hovertemplate="%{y}: %{x:.1f}% (95% interval %{customdata[0]:.1f} to %{customdata[1]:.1f})<extra>" + nm + "</extra>",
+                customdata=np.c_[r.ci_low, r.ci_high]))
+        fig.update_layout(title="Compared with sick adults who had care (%)", height=CHART_H - 20,
+                          margin=dict(t=46, b=10, l=10, r=10), xaxis=dict(range=[0, 100], ticksuffix="%"), yaxis=dict(autorange="reversed"),
+                          legend=dict(orientation="h", y=-0.12))
+        show(fig)
+        rx_a, rx_b = no_care.loc["pct_any prescription fill", "estimate"], had_care.loc["pct_any prescription fill", "estimate"]
+        un_a, un_b = no_care.loc["pct_uninsured", "estimate"], had_care.loc["pct_uninsured", "estimate"]
+        st.caption(f"They are far more often uninsured ({un_a:.0f}% vs {un_b:.0f}%), and only {rx_a:.0f}% fill any prescription ({rx_b:.0f}% of sick adults "
+                   f"with care). {no_care.loc['pct_in_no_contact_profile', 'estimate']:.1f}% of them sit in the No-contact profile (violet).")
 
     # ---- Q5 (right)
     with right:
@@ -497,12 +547,16 @@ def page_actions():
         if b5.button("Detail by profile", width="stretch"):
             detail_dialog()
         show(unmet_observed_vs_adjusted())
+        st.caption("Each dot is the share of high-need adults in that group with no care contact all year. A dot to the right of the dashed line "
+                   "means more adults without care than average; to the left, fewer.")
 
     # ---- Q7 (full width)
     h, b = st.columns([5, 2])
-    h.header("Q7. What do we do for each profile?", help="Audience: all. Decision: operational plan. Actions are proposals to test; targets are left to the clinical and operations owners. MEPS shows who and how many, not what works. Hover any cell to read it in full; hover a profile name for how we would test the action and the caution.")
+    h.header("Q7. What do we do for each profile?", help="Audience: all. Decision: operational plan. Actions are proposals to test; targets are left to the clinical and operations owners. MEPS shows who and how many, not what works. Hover a group name to see how we would test the action and the main caution; hover the action to see who sets the target.")
     if b.button("Validation and data readiness", width="stretch"):
         validation_dialog()
+    st.caption("Read each row from left to right: who the group is, what we do, who acts, when, how we know it works, and where we start today. "
+               "These are proposals to test, not proven results.")
     playbook_table()
 
 

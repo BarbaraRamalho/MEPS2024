@@ -1,0 +1,18 @@
+group,measure,estimate,ci_low,ci_high,people_in_sample,us_adults_millions
+Sick but disengaged,pct_of_adults,4.16,3.74,4.57,635,11.1
+Priority (plus access barrier),pct_of_adults,1.02,0.81,1.23,161,2.72
+High need (any contact),pct_of_adults,44.76,43.58,45.94,7887,119.58
+"High need, with contact",pct_of_adults,40.6,39.48,41.73,7252,108.48
+Sick but disengaged,pct_uninsured,17.78,14.02,21.54,635,
+Sick but disengaged,pct_delayed care for cost,10.97,8.43,13.5,635,
+Sick but disengaged,pct_fair/poor physical health,31.48,27.21,35.74,635,
+Sick but disengaged,pct_2+ chronic conditions,63.08,58.51,67.66,635,
+Sick but disengaged,pct_any prescription fill,33.71,29.1,38.32,635,
+Sick but disengaged,pct_income below low-income band,39.05,34.61,43.49,635,
+"High need, with contact",pct_uninsured,2.41,1.89,2.93,7252,
+"High need, with contact",pct_delayed care for cost,9.1,8.22,9.98,7252,
+"High need, with contact",pct_fair/poor physical health,28.44,26.92,29.97,7252,
+"High need, with contact",pct_2+ chronic conditions,85.2,84.09,86.3,7252,
+"High need, with contact",pct_any prescription fill,92.37,91.54,93.2,7252,
+"High need, with contact",pct_income below low-income band,28.73,26.92,30.55,7252,
+Sick but disengaged,pct_in_no_contact_profile,99.63,99.28,99.98,635,

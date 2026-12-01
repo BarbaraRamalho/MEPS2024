@@ -7796,7 +7796,7 @@ a.anchor-link {
 <!-- End of mermaid configuration --></head>
 <body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
 <main>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=fbb427f6">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ebe8cc1e">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7813,7 +7813,7 @@ notebook top to bottom. Every number in the deck and dashboard comes from here.<
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=bccaeafa">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=50782395">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7834,12 +7834,15 @@ notebook top to bottom. Every number in the deck and dashboard comes from here.<
 
 <span class="c1"># Find the project folder, whether we run from the project root or from inside notebooks/.</span>
 <span class="n">ROOT</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span> <span class="k">if</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"notebooks"</span> <span class="k">else</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span>
-<span class="n">OUT</span> <span class="o">=</span> <span class="n">ROOT</span> <span class="o">/</span> <span class="s2">"outputs"</span>   <span class="c1"># every table we save goes here</span>
+<span class="n">OUT</span> <span class="o">=</span> <span class="n">ROOT</span> <span class="o">/</span> <span class="s2">"outputs"</span>   <span class="c1"># every table we save goes here, in one sub-folder per stage (00_source ... 08_sensitivity)</span>
+<span class="k">for</span> <span class="n">_d</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"00_source"</span><span class="p">,</span> <span class="s2">"01_readiness"</span><span class="p">,</span> <span class="s2">"02_features"</span><span class="p">,</span> <span class="s2">"03_profiles"</span><span class="p">,</span> <span class="s2">"04_validation"</span><span class="p">,</span> <span class="s2">"05_outcomes"</span><span class="p">,</span>
+           <span class="s2">"06_fairness"</span><span class="p">,</span> <span class="s2">"07_playbook"</span><span class="p">,</span> <span class="s2">"08_sensitivity"</span><span class="p">]:</span>
+    <span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="n">_d</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">SEED</span> <span class="o">=</span> <span class="mi">42</span>                <span class="c1"># fixed random seed so results can be reproduced (used later, for clustering)</span>
 
 <span class="c1"># raw = one row per person (19,140 rows). dd = the data dictionary: what each column means.</span>
-<span class="n">raw</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"meps_extract_2024.csv"</span><span class="p">)</span>
-<span class="n">dd</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"meps_data_dictionary.csv"</span><span class="p">)</span>
+<span class="n">raw</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"00_source"</span> <span class="o">/</span> <span class="s2">"meps_extract_2024.csv"</span><span class="p">)</span>
+<span class="n">dd</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"00_source"</span> <span class="o">/</span> <span class="s2">"meps_data_dictionary.csv"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>  <span class="c1"># (rows, columns)</span>
 </pre></div>
 </div>
@@ -7860,7 +7863,7 @@ notebook top to bottom. Every number in the deck and dashboard comes from here.<
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=dab89adc">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a3419597">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7922,7 +7925,7 @@ notebook top to bottom. Every number in the deck and dashboard comes from here.<
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0bbc3fc5">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8a2e13c3">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7934,7 +7937,7 @@ Any FAIL means no-go.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=d4456788">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=938bc41d">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7985,7 +7988,7 @@ Any FAIL means no-go.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6680a696">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=da1db8d5">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7996,7 +7999,7 @@ correct uncertainty? Do the weights make sense?</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=a7d8a8a3">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=d9557f4a">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8035,7 +8038,7 @@ correct uncertainty? Do the weights make sense?</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=abbb82cb">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1c20c99f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8046,7 +8049,7 @@ analysis population.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=8c32fb7d">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=00c41973">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8068,7 +8071,7 @@ analysis population.</p>
 <span class="p">})</span>
 <span class="c1"># .diff() = change from the row above. Negated = how many people dropped out at each step.</span>
 <span class="n">waterfall</span><span class="p">[</span><span class="s2">"dropped"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="o">-</span><span class="n">waterfall</span><span class="o">.</span><span class="n">people</span><span class="o">.</span><span class="n">diff</span><span class="p">())</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
-<span class="n">waterfall</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"readiness_waterfall.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>  <span class="c1"># save for the dashboard / appendix</span>
+<span class="n">waterfall</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"01_readiness"</span> <span class="o">/</span> <span class="s2">"readiness_waterfall.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>  <span class="c1"># save for the dashboard / appendix</span>
 <span class="n">add</span><span class="p">(</span><span class="s2">"Denominator"</span><span class="p">,</span> <span class="s2">"Analysis cohort size"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n2</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> people (</span><span class="si">{</span><span class="n">cohort</span><span class="o">.</span><span class="n">PERWT24F</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1e6</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">M US adults)"</span><span class="p">,</span>
     <span class="s2">"&gt;= 10,000 for stable clustering"</span><span class="p">,</span> <span class="n">ok</span><span class="p">(</span><span class="n">n2</span> <span class="o">&gt;=</span> <span class="mi">10000</span><span class="p">,</span> <span class="kc">False</span><span class="p">))</span>
 <span class="n">waterfall</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
@@ -8138,7 +8141,7 @@ analysis population.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b7a43b35">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9f21cc21">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8149,7 +8152,7 @@ analysis population.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=058f4596">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=affa9f57">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8167,7 +8170,7 @@ analysis population.</p>
     <span class="p">}</span>
 <span class="c1"># .T flips rows and columns so each group is a row. These are unweighted: the excluded people have no weight.</span>
 <span class="n">zw_tbl</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">cmp_rows</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
-<span class="n">zw_tbl</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"readiness_zero_weight.csv"</span><span class="p">)</span>
+<span class="n">zw_tbl</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"01_readiness"</span> <span class="o">/</span> <span class="s2">"readiness_zero_weight.csv"</span><span class="p">)</span>
 <span class="n">add</span><span class="p">(</span><span class="s2">"Denominator"</span><span class="p">,</span> <span class="s2">"Zero-weight adults excluded"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">zw</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">zw</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">n1</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> of adults)"</span><span class="p">,</span> <span class="s2">"&lt;5</span><span class="si">% o</span><span class="s2">f adults"</span><span class="p">,</span>
     <span class="n">ok</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">zw</span><span class="p">)</span> <span class="o">/</span> <span class="n">n1</span> <span class="o">&lt;</span> <span class="mf">0.05</span><span class="p">),</span> <span class="s2">"They differ from cohort; a sensitivity test re-includes them later"</span><span class="p">)</span>
 <span class="n">zw_tbl</span>
@@ -8233,7 +8236,7 @@ analysis population.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2625c9cc">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2ff12352">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8243,7 +8246,7 @@ analysis population.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=3badf96c">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c920f5c1">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8293,7 +8296,7 @@ analysis population.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=12a972e8">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cf116303">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8304,7 +8307,7 @@ down and create fake categories. We count them by code and set a handling rule p
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=dd82bc3b">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a727cff3">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8330,7 +8333,7 @@ down and create fake categories. We count them by code and set a handling rule p
 <span class="n">rule</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"FOODST24"</span><span class="p">:</span> <span class="s2">"Recode to missing; impute most common answer; 'refused' is most of it"</span><span class="p">,</span>
         <span class="s2">"COGLIM31"</span><span class="p">:</span> <span class="s2">"Recode to missing; impute most common answer"</span><span class="p">}</span>
 <span class="n">miss</span><span class="p">[</span><span class="s2">"handling"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">rule</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="s2">"Recode to missing; impute median/mode (&lt;5% missing)"</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">miss</span><span class="o">.</span><span class="n">column</span><span class="p">]</span>
-<span class="n">miss</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"readiness_missing_codes.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">miss</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"01_readiness"</span> <span class="o">/</span> <span class="s2">"readiness_missing_codes.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="n">worst</span> <span class="o">=</span> <span class="n">miss</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>   <span class="c1"># first row = column with the most missing values</span>
 <span class="n">add</span><span class="p">(</span><span class="s2">"Missingness"</span><span class="p">,</span> <span class="s2">"Highest share of missing codes in any analysis column"</span><span class="p">,</span>
     <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">worst</span><span class="o">.</span><span class="n">column</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">worst</span><span class="o">.</span><span class="n">pct_missing_code</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%"</span><span class="p">,</span> <span class="s2">"&lt;=5% per column"</span><span class="p">,</span> <span class="n">ok</span><span class="p">(</span><span class="n">worst</span><span class="o">.</span><span class="n">pct_missing_code</span> <span class="o">&lt;=</span> <span class="mi">5</span><span class="p">),</span>
@@ -8618,7 +8621,7 @@ down and create fake categories. We count them by code and set a handling rule p
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b30d792a">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c34e877e">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8629,7 +8632,7 @@ adults, so an adult with <code>-1</code> is unexpected. We check who they are be
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ef7dbb0a">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=37c6beed">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8666,7 +8669,7 @@ Share aged 18-19: 0.731
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d1e9ab5e">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=481aca4c">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8676,7 +8679,7 @@ Share aged 18-19: 0.731
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e85bc0e4">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=9d9320c1">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8699,7 +8702,7 @@ Share aged 18-19: 0.731
     <span class="c1"># Unweighted count of real people in the sample: this is what limits how precise subgroup results are.</span>
     <span class="s2">"events_in_sample"</span><span class="p">:</span> <span class="p">[</span><span class="n">cohort</span><span class="o">.</span><span class="n">any_er</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="n">cohort</span><span class="o">.</span><span class="n">any_ip</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="n">cohort</span><span class="o">.</span><span class="n">high_cost</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="p">(</span><span class="n">cohort</span><span class="o">.</span><span class="n">TOTEXP24</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()],</span>
 <span class="p">})</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
-<span class="n">out_tbl</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"readiness_outcomes.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">out_tbl</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"01_readiness"</span> <span class="o">/</span> <span class="s2">"readiness_outcomes.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="n">add</span><span class="p">(</span><span class="s2">"Outcome"</span><span class="p">,</span> <span class="s2">"Outcome columns missing"</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">cohort</span><span class="p">[[</span><span class="s2">"TOTEXP24"</span><span class="p">,</span> <span class="s2">"ERTOT24"</span><span class="p">,</span> <span class="s2">"IPDIS24"</span><span class="p">]]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span> <span class="s2">"= 0"</span><span class="p">,</span>
     <span class="n">ok</span><span class="p">(</span><span class="n">cohort</span><span class="p">[[</span><span class="s2">"TOTEXP24"</span><span class="p">,</span> <span class="s2">"ERTOT24"</span><span class="p">,</span> <span class="s2">"IPDIS24"</span><span class="p">]]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">==</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">False</span><span class="p">))</span>
 <span class="c1"># We need enough "events" to compare groups. 500 inpatient stays across the cohort is our minimum.</span>
@@ -8786,7 +8789,7 @@ Share aged 18-19: 0.731
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5d5ce3e5">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b2ea6346">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8801,7 +8804,7 @@ cluster on the <strong>mix</strong> of care, not the volume.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a0ff237e">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cf80111e">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8818,7 +8821,7 @@ cluster on the <strong>mix</strong> of care, not the volume.</p>
 <span class="c1"># 1.0 = they rise together perfectly, 0 = unrelated. At 0.5 or above we call it "circular".</span>
 <span class="n">circ</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"spearman_vs_total_spend"</span><span class="p">:</span> <span class="p">{</span><span class="n">c</span><span class="p">:</span> <span class="n">cohort</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">corr</span><span class="p">(</span><span class="n">cohort</span><span class="o">.</span><span class="n">TOTEXP24</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"spearman"</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cnt_cols</span><span class="p">}})</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 <span class="n">circ</span><span class="p">[</span><span class="s2">"volume_would_be_circular"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">circ</span><span class="o">.</span><span class="n">spearman_vs_total_spend</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span> <span class="o">&gt;=</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">"YES"</span><span class="p">,</span> <span class="s2">"no"</span><span class="p">)</span>
-<span class="n">circ</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"readiness_circularity.csv"</span><span class="p">)</span>
+<span class="n">circ</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"01_readiness"</span> <span class="o">/</span> <span class="s2">"readiness_circularity.csv"</span><span class="p">)</span>
 <span class="n">n_circ</span> <span class="o">=</span> <span class="p">(</span><span class="n">circ</span><span class="o">.</span><span class="n">volume_would_be_circular</span> <span class="o">==</span> <span class="s2">"YES"</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
 <span class="n">add</span><span class="p">(</span><span class="s2">"Leakage"</span><span class="p">,</span> <span class="s2">"Utilization counts strongly tied to spend (|rho|&gt;=0.5)"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n_circ</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">cnt_cols</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"note only"</span><span class="p">,</span>
     <span class="s2">"FLAG"</span> <span class="k">if</span> <span class="n">n_circ</span> <span class="k">else</span> <span class="s2">"PASS"</span><span class="p">,</span> <span class="s2">"Reason to cluster on care mix (shares), not volume. Re-screen after features are built"</span><span class="p">)</span>
@@ -8896,7 +8899,7 @@ cluster on the <strong>mix</strong> of care, not the volume.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=71912a0f">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5c316034">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8907,7 +8910,7 @@ group, since gaps in recording can look like gaps in care.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e0480e8c">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b132469c">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8940,7 +8943,7 @@ group, since gaps in recording can look like gaps in care.</p>
                         <span class="n">er_events</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">any_er</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span> <span class="n">ip_events</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">any_ip</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
                         <span class="n">pct_any_missing_code</span><span class="o">=</span><span class="n">g</span><span class="o">.</span><span class="n">any_missing_code</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">*</span> <span class="mi">100</span><span class="p">))</span>
 <span class="n">rep</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rep</span><span class="p">)</span>
-<span class="n">rep</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"readiness_representation.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">rep</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"01_readiness"</span> <span class="o">/</span> <span class="s2">"readiness_representation.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="c1"># Groups too small to compare reliably: under 300 people or under 30 inpatient stays.</span>
 <span class="n">small</span> <span class="o">=</span> <span class="n">rep</span><span class="p">[(</span><span class="n">rep</span><span class="o">.</span><span class="n">people</span> <span class="o">&lt;</span> <span class="mi">300</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">rep</span><span class="o">.</span><span class="n">ip_events</span> <span class="o">&lt;</span> <span class="mi">30</span><span class="p">)]</span>
 <span class="n">add</span><span class="p">(</span><span class="s2">"Bias"</span><span class="p">,</span> <span class="s2">"Groups with &lt;300 people or &lt;30 inpatient events"</span><span class="p">,</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">small</span><span class="o">.</span><span class="n">group</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"none"</span><span class="p">,</span> <span class="s2">"none"</span><span class="p">,</span>
@@ -9209,7 +9212,7 @@ group, since gaps in recording can look like gaps in care.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=57f7cb60">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8bcea76e">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9219,7 +9222,7 @@ group, since gaps in recording can look like gaps in care.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=52d3e800">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ab3c5689">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9229,7 +9232,7 @@ group, since gaps in recording can look like gaps in care.</p>
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Turn the scoreboard into a table and save it.</span>
 <span class="n">gate</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">checks</span><span class="p">)</span>
-<span class="n">gate</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"readiness_gate.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">gate</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"01_readiness"</span> <span class="o">/</span> <span class="s2">"readiness_gate.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="n">gate</span>
 </pre></div>
 </div>
@@ -9493,7 +9496,7 @@ group, since gaps in recording can look like gaps in care.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=04e866b0">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=056dbe6d">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9586,7 +9589,7 @@ group, since gaps in recording can look like gaps in care.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7787d57b">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ec7bb3e2">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9609,7 +9612,7 @@ never used to build the profiles. This keeps the fairness check honest.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6b4df14b">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0acad913">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9620,7 +9623,7 @@ never used to build the profiles. This keeps the fairness check honest.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=bd0d4bba">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=52a5cce1">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9645,7 +9648,7 @@ never used to build the profiles. This keeps the fairness check honest.</p>
     <span class="n">feat</span><span class="p">[</span><span class="s2">"any_imputed"</span><span class="p">]</span> <span class="o">|=</span> <span class="n">bad</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>          <span class="c1"># remember who had something filled in</span>
     <span class="n">imputation_log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">column</span><span class="o">=</span><span class="n">col</span><span class="p">,</span> <span class="n">people_filled</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">bad</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span> <span class="n">pct_filled</span><span class="o">=</span><span class="n">bad</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="n">filled_with</span><span class="o">=</span><span class="n">fill</span><span class="p">))</span>
 <span class="n">imputation_log</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">imputation_log</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
-<span class="n">imputation_log</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"features_imputation_log.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">imputation_log</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"02_features"</span> <span class="o">/</span> <span class="s2">"features_imputation_log.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="k">assert</span> <span class="p">(</span><span class="n">feat</span><span class="p">[</span><span class="n">to_clean</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>            <span class="c1"># safety check: no negative codes remain</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">feat</span><span class="o">.</span><span class="n">any_imputed</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> people (</span><span class="si">{</span><span class="n">feat</span><span class="o">.</span><span class="n">any_imputed</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">) had at least one value filled in"</span><span class="p">)</span>
 <span class="n">imputation_log</span>
@@ -9841,7 +9844,7 @@ never used to build the profiles. This keeps the fairness check honest.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8f6dcf4f">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=53834472">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9852,7 +9855,7 @@ never used to build the profiles. This keeps the fairness check honest.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=ae37b2f9">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=f4b19cea">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9913,7 +9916,7 @@ never used to build the profiles. This keeps the fairness check honest.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0fe0b77b">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b5bb4903">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9923,7 +9926,7 @@ never used to build the profiles. This keeps the fairness check honest.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=55c68ba0">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=31457c05">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9937,13 +9940,13 @@ never used to build the profiles. This keeps the fairness check honest.</p>
 <span class="p">})</span>
 <span class="n">summary</span><span class="p">[</span><span class="s2">"weighted_mean"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">wmean</span><span class="p">(</span><span class="n">feat</span><span class="p">[</span><span class="n">c</span><span class="p">],</span> <span class="n">w</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">summary</span><span class="o">.</span><span class="n">feature</span><span class="p">]</span>
 <span class="n">summary</span><span class="p">[</span><span class="s2">"unweighted_people_with_1_or_above_0"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">((</span><span class="n">feat</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">summary</span><span class="o">.</span><span class="n">feature</span><span class="p">]</span>
-<span class="n">summary</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"features_summary.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">summary</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"02_features"</span> <span class="o">/</span> <span class="s2">"features_summary.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="n">pattern_tbl</span> <span class="o">=</span> <span class="p">(</span><span class="n">feat</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"care_pattern"</span><span class="p">)</span>
                <span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="k">lambda</span> <span class="n">g</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span><span class="s2">"people"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">g</span><span class="p">),</span> <span class="s2">"pct_of_adults"</span><span class="p">:</span> <span class="n">g</span><span class="o">.</span><span class="n">PERWT24F</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">w</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
                                            <span class="s2">"mean_chronic"</span><span class="p">:</span> <span class="n">wmean</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">n_chronic</span><span class="p">,</span> <span class="n">g</span><span class="o">.</span><span class="n">PERWT24F</span><span class="p">),</span>
                                            <span class="s2">"mean_spend_usd"</span><span class="p">:</span> <span class="n">wmean</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">TOTEXP24</span><span class="p">,</span> <span class="n">g</span><span class="o">.</span><span class="n">PERWT24F</span><span class="p">)}))</span>
                <span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
-<span class="n">pattern_tbl</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"features_care_pattern.csv"</span><span class="p">)</span>
+<span class="n">pattern_tbl</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"02_features"</span> <span class="o">/</span> <span class="s2">"features_care_pattern.csv"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Sick but disengaged: </span><span class="si">{</span><span class="n">wmean</span><span class="p">(</span><span class="n">feat</span><span class="o">.</span><span class="n">sick_disengaged</span><span class="p">,</span><span class="w"> </span><span class="n">w</span><span class="p">)</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> of adults (</span><span class="si">{</span><span class="n">feat</span><span class="o">.</span><span class="n">sick_disengaged</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">}</span><span class="s2"> people)"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  of whom with an access barrier (priority): </span><span class="si">{</span><span class="n">wmean</span><span class="p">(</span><span class="n">feat</span><span class="o">.</span><span class="n">priority_disengaged</span><span class="p">,</span><span class="w"> </span><span class="n">w</span><span class="p">)</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">feat</span><span class="o">.</span><span class="n">priority_disengaged</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">}</span><span class="s2"> people)"</span><span class="p">)</span>
 <span class="n">display</span><span class="p">(</span><span class="n">summary</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span> <span class="k">if</span> <span class="s2">"display"</span> <span class="ow">in</span> <span class="nb">dir</span><span class="p">()</span> <span class="k">else</span> <span class="nb">print</span><span class="p">(</span><span class="n">summary</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
@@ -10051,7 +10054,7 @@ never used to build the profiles. This keeps the fairness check honest.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=12d380ed">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8b225cc6">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10067,7 +10070,7 @@ cost is therefore mechanical, and we say so rather than treat low cost as a find
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cb71881d">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=3444e589">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10087,7 +10090,7 @@ cost is therefore mechanical, and we say so rather than treat low cost as a find
 <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">why</span> <span class="ow">in</span> <span class="n">KNOWN_EXCEPTIONS</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>   <span class="c1"># relabel accepted exceptions so they are visible, not hidden</span>
     <span class="k">if</span> <span class="n">circ2</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">c</span><span class="p">,</span> <span class="s2">"verdict"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"CIRCULAR RISK"</span><span class="p">:</span>
         <span class="n">circ2</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">c</span><span class="p">,</span> <span class="s2">"verdict"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"KNOWN EXCEPTION: "</span> <span class="o">+</span> <span class="n">why</span>
-<span class="n">circ2</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"features_circularity.csv"</span><span class="p">)</span>
+<span class="n">circ2</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"02_features"</span> <span class="o">/</span> <span class="s2">"features_circularity.csv"</span><span class="p">)</span>
 <span class="n">circ_risk</span> <span class="o">=</span> <span class="p">(</span><span class="n">circ2</span><span class="o">.</span><span class="n">verdict</span> <span class="o">==</span> <span class="s2">"CIRCULAR RISK"</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Care-mix features at circular risk (unexplained):"</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">circ_risk</span><span class="p">))</span>
 <span class="k">assert</span> <span class="n">circ_risk</span> <span class="o">==</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"a clustering input is circular with cost and is not a documented exception"</span>
@@ -10197,7 +10200,7 @@ cost is therefore mechanical, and we say so rather than treat low cost as a find
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=57ebe98a">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=dc0ff5f7">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10208,7 +10211,7 @@ outcomes, and the flags. The clustering step reads this table, and so does the d
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=81751483">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=9871981f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10219,8 +10222,8 @@ outcomes, and the flags. The clustering step reads this table, and so does the d
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">export_cols</span> <span class="o">=</span> <span class="p">([</span><span class="s2">"DUPERSID"</span><span class="p">,</span> <span class="s2">"PERWT24F"</span><span class="p">,</span> <span class="s2">"VARSTR"</span><span class="p">,</span> <span class="s2">"VARPSU"</span><span class="p">,</span> <span class="s2">"AGELAST"</span><span class="p">]</span> <span class="o">+</span> <span class="n">CLUSTER_FEATURES</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"care_pattern"</span><span class="p">]</span>
                <span class="o">+</span> <span class="p">[</span><span class="s2">"any_rx"</span><span class="p">,</span> <span class="s2">"high_need"</span><span class="p">,</span> <span class="s2">"sick_disengaged"</span><span class="p">,</span> <span class="s2">"access_barrier"</span><span class="p">,</span> <span class="s2">"priority_disengaged"</span><span class="p">,</span> <span class="s2">"any_imputed"</span><span class="p">]</span>
                <span class="o">+</span> <span class="n">AUDIT_ONLY</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"REGION24"</span><span class="p">]</span> <span class="o">+</span> <span class="n">OUTCOME_COLS</span><span class="p">)</span>
-<span class="n">feat</span><span class="p">[</span><span class="n">export_cols</span><span class="p">]</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"features_person_level.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Exported </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">feat</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> adults x </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">export_cols</span><span class="p">)</span><span class="si">}</span><span class="s2"> columns -&gt; outputs/features_person_level.csv"</span><span class="p">)</span>
+<span class="n">feat</span><span class="p">[</span><span class="n">export_cols</span><span class="p">]</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"02_features"</span> <span class="o">/</span> <span class="s2">"features_person_level.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Exported </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">feat</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> adults x </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">export_cols</span><span class="p">)</span><span class="si">}</span><span class="s2"> columns -&gt; outputs/02_features/features_person_level.csv"</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -10233,14 +10236,14 @@ outcomes, and the flags. The clustering step reads this table, and so does the d
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Exported 15,126 adults x 38 columns -&gt; outputs/features_person_level.csv
+<pre>Exported 15,126 adults x 38 columns -&gt; outputs/02_features/features_person_level.csv
 </pre>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=aeacfc08">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=57e6bdeb">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10260,7 +10263,7 @@ have each profile, and as a robustness re-run below.</li>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=63e21f47">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=8c233bc1">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10305,7 +10308,7 @@ have each profile, and as a robustness re-run below.</li>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f2f54d35">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9d5a7fb5">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10335,7 +10338,7 @@ risk, but we present the fourth profile as tentative.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=abf5458d">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=5760d314">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10361,7 +10364,7 @@ risk, but we present the fourth profile as tentative.</p>
                        <span class="n">share_resamples_ari_ge_0_9</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">stab</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mf">0.9</span><span class="p">)))</span>
 <span class="n">k_tbl</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">k_rows</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <span class="n">k_tbl</span><span class="p">[</span><span class="s2">"meets_rule"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">k_tbl</span><span class="o">.</span><span class="n">stability_mean</span> <span class="o">&gt;=</span> <span class="mf">0.85</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">k_tbl</span><span class="o">.</span><span class="n">smallest_profile_pct</span> <span class="o">&gt;=</span> <span class="mi">5</span><span class="p">)</span>
-<span class="n">k_tbl</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"cluster_k_selection.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">k_tbl</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"04_validation"</span> <span class="o">/</span> <span class="s2">"cluster_k_selection.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="n">K</span> <span class="o">=</span> <span class="mi">4</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"k values passing the stability and size screen:"</span><span class="p">,</span> <span class="n">k_tbl</span><span class="p">[</span><span class="n">k_tbl</span><span class="o">.</span><span class="n">meets_rule</span><span class="p">]</span><span class="o">.</span><span class="n">k</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="s2">"| chosen k (judgment, see above):"</span><span class="p">,</span> <span class="n">K</span><span class="p">)</span>
 <span class="n">k_tbl</span>
@@ -10498,7 +10501,7 @@ risk, but we present the fourth profile as tentative.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=bc8b33a2">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=bb1947d2">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10510,7 +10513,7 @@ attaching the wrong name.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=0e6a2376">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=056e428e">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10561,7 +10564,7 @@ Name: count, dtype: int64
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2d7002f1">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6ea2776c">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10572,7 +10575,7 @@ A clinician should be able to say "yes, I know those patients".</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ecb04280">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=0f81798b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10590,7 +10593,7 @@ A clinician should be able to say "yes, I know those patients".</p>
         <span class="n">r</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="n">wmean</span><span class="p">(</span><span class="n">g</span><span class="p">[</span><span class="n">c</span><span class="p">],</span> <span class="n">g</span><span class="o">.</span><span class="n">PERWT24F</span><span class="p">)</span>
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
 <span class="n">profile_desc</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
-<span class="n">profile_desc</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"profiles_description.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">profile_desc</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"03_profiles"</span> <span class="o">/</span> <span class="s2">"profiles_description.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="n">profile_desc</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"profile"</span><span class="p">)</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"profile_id"</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -10738,7 +10741,7 @@ A clinician should be able to say "yes, I know those patients".</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=702320fc">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2e5b8775">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10755,7 +10758,7 @@ assigned to the same profiles. (This addresses the gate flag on uneven missing d
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f929dff5">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e1afbf58">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10789,7 +10792,7 @@ assigned to the same profiles. (This addresses the gate flag on uneven missing d
 <span class="n">val</span><span class="p">[</span><span class="s2">"n_complete_cases"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">complete</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
 
 <span class="n">validation</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"metric"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">val</span><span class="p">),</span> <span class="s2">"value"</span><span class="p">:</span> <span class="p">[</span><span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">),</span> <span class="mi">3</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">val</span><span class="o">.</span><span class="n">values</span><span class="p">()]})</span>
-<span class="n">validation</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"cluster_validation.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">validation</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"04_validation"</span> <span class="o">/</span> <span class="s2">"cluster_validation.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="n">validation</span>
 </pre></div>
 </div>
@@ -10884,7 +10887,7 @@ assigned to the same profiles. (This addresses the gate flag on uneven missing d
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f3b6cd5b">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8b5b7a24">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10897,7 +10900,7 @@ Common reading: above 0.85 highly stable, 0.75 to 0.85 stable, 0.60 to 0.75 only
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=215516f4">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=2dca01d8">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10925,7 +10928,7 @@ Common reading: above 0.85 highly stable, 0.75 to 0.85 stable, 0.60 to 0.75 only
     <span class="s2">"worst_overlap"</span><span class="p">:</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">ps</span><span class="p">[</span><span class="n">c</span><span class="p">])</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">K</span><span class="p">)],</span>
     <span class="s2">"share_resamples_overlap_ge_0_75"</span><span class="p">:</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">ps</span><span class="p">[</span><span class="n">c</span><span class="p">])</span> <span class="o">&gt;=</span> <span class="mf">0.75</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">K</span><span class="p">)],</span>
 <span class="p">})</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"profile"</span><span class="p">)</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">PROFILE_ORDER</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
-<span class="n">ps_tbl</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"cluster_profile_stability.csv"</span><span class="p">)</span>
+<span class="n">ps_tbl</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"04_validation"</span> <span class="o">/</span> <span class="s2">"cluster_profile_stability.csv"</span><span class="p">)</span>
 <span class="n">ps_tbl</span>
 </pre></div>
 </div>
@@ -11001,7 +11004,7 @@ Common reading: above 0.85 highly stable, 0.75 to 0.85 stable, 0.60 to 0.75 only
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0a9fbdd2">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6ce168ae">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11012,7 +11015,7 @@ lot between people with and without imputed values, the imputation could be driv
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=70ea3c63">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=d5866ab7">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11022,7 +11025,7 @@ lot between people with and without imputed values, the imputation could be driv
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">imp_mix</span> <span class="o">=</span> <span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">crosstab</span><span class="p">(</span><span class="n">feat</span><span class="o">.</span><span class="n">profile</span><span class="p">,</span> <span class="n">feat</span><span class="o">.</span><span class="n">any_imputed</span><span class="p">,</span> <span class="n">normalize</span><span class="o">=</span><span class="s2">"columns"</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 <span class="n">imp_mix</span><span class="o">.</span><span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"pct_of_people_with_no_imputation"</span><span class="p">,</span> <span class="s2">"pct_of_people_with_imputation"</span><span class="p">]</span>
-<span class="n">imp_mix</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">PROFILE_ORDER</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"cluster_imputation_check.csv"</span><span class="p">)</span>
+<span class="n">imp_mix</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">PROFILE_ORDER</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"04_validation"</span> <span class="o">/</span> <span class="s2">"cluster_imputation_check.csv"</span><span class="p">)</span>
 <span class="n">imp_mix</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">PROFILE_ORDER</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -11092,7 +11095,7 @@ lot between people with and without imputed values, the imputation could be driv
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=478dd08a">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0cf913e2">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11106,7 +11109,7 @@ agreement, not a near-perfect one, so this is reported as a limitation.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=70d7bb26">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=01e68602">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11117,7 +11120,7 @@ groups (numbers are share of that row's people).</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c3d1fbdb">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=699c630b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11130,7 +11133,7 @@ groups (numbers are share of that row's people).</p>
 <span class="n">k5</span> <span class="o">=</span> <span class="n">feat</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"cluster_k5"</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">people</span><span class="o">=</span><span class="p">(</span><span class="s2">"DUPERSID"</span><span class="p">,</span> <span class="s2">"size"</span><span class="p">),</span> <span class="n">chronic</span><span class="o">=</span><span class="p">(</span><span class="s2">"n_chronic"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">),</span>
                                     <span class="n">no_contact</span><span class="o">=</span><span class="p">(</span><span class="s2">"no_contact"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">),</span> <span class="n">food_stamps</span><span class="o">=</span><span class="p">(</span><span class="s2">"food_stamps"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">),</span>
                                     <span class="n">low_educ</span><span class="o">=</span><span class="p">(</span><span class="s2">"low_educ"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">),</span> <span class="n">any_er</span><span class="o">=</span><span class="p">(</span><span class="s2">"any_er"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">))</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
-<span class="n">k5</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"cluster_k5_sensitivity.csv"</span><span class="p">)</span>
+<span class="n">k5</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"04_validation"</span> <span class="o">/</span> <span class="s2">"cluster_k5_sensitivity.csv"</span><span class="p">)</span>
 <span class="n">split</span> <span class="o">=</span> <span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">crosstab</span><span class="p">(</span><span class="n">feat</span><span class="o">.</span><span class="n">profile</span><span class="p">,</span> <span class="n">feat</span><span class="o">.</span><span class="n">cluster_k5</span><span class="p">,</span> <span class="n">normalize</span><span class="o">=</span><span class="s2">"index"</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">PROFILE_ORDER</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Five-profile groups (unweighted means):"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">k5</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
@@ -11238,7 +11241,7 @@ Where each four-profile group goes (% of its people):
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=53972403">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5bfc1748">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11248,7 +11251,7 @@ Where each four-profile group goes (% of its people):
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=5dd4a193">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=8282dcac">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11257,8 +11260,8 @@ Where each four-profile group goes (% of its people):
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">scored</span> <span class="o">=</span> <span class="n">feat</span><span class="p">[</span><span class="n">export_cols</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"profile_id"</span><span class="p">,</span> <span class="s2">"profile"</span><span class="p">]]</span>
-<span class="n">scored</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"scored_person_level.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Exported </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">scored</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> adults -&gt; outputs/scored_person_level.csv"</span><span class="p">)</span>
+<span class="n">scored</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"03_profiles"</span> <span class="o">/</span> <span class="s2">"scored_person_level.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Exported </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">scored</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> adults -&gt; outputs/03_profiles/scored_person_level.csv"</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -11271,14 +11274,14 @@ Where each four-profile group goes (% of its people):
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Exported 15,126 adults -&gt; outputs/scored_person_level.csv
+<pre>Exported 15,126 adults -&gt; outputs/03_profiles/scored_person_level.csv
 </pre>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=13cc96b7">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7685ab59">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11291,7 +11294,7 @@ it is not what the clustering used. Axes are flipped where needed so that "more"
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=7de54eb5">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=6facd99b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11310,10 +11313,10 @@ it is not what the clustering used. Axes are flipped where needed so that "more"
 <span class="k">if</span> <span class="n">load</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s2">"poor_phys"</span><span class="p">,</span> <span class="s2">"pc2"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
     <span class="n">Z</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">load</span><span class="p">[</span><span class="s2">"pc2"</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">Z</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="o">-</span><span class="n">load</span><span class="p">[</span><span class="s2">"pc2"</span><span class="p">]</span>
 <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"pc1"</span><span class="p">:</span> <span class="n">Z</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="s2">"pc2"</span><span class="p">:</span> <span class="n">Z</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="s2">"profile"</span><span class="p">:</span> <span class="n">feat</span><span class="o">.</span><span class="n">profile</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="s2">"weight"</span><span class="p">:</span> <span class="n">feat</span><span class="o">.</span><span class="n">PERWT24F</span><span class="o">.</span><span class="n">values</span><span class="p">}</span>
-             <span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"profiles_pca_coords.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<span class="n">load</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"input"</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"profiles_pca_loadings.csv"</span><span class="p">)</span>
+             <span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"03_profiles"</span> <span class="o">/</span> <span class="s2">"profiles_pca_coords.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">load</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"input"</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"03_profiles"</span> <span class="o">/</span> <span class="s2">"profiles_pca_loadings.csv"</span><span class="p">)</span>
 <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"component"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"pc1"</span><span class="p">,</span> <span class="s2">"pc2"</span><span class="p">],</span> <span class="s2">"variance_explained"</span><span class="p">:</span> <span class="n">pca</span><span class="o">.</span><span class="n">explained_variance_ratio_</span><span class="p">})</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span>
-    <span class="n">OUT</span> <span class="o">/</span> <span class="s2">"profiles_pca_variance.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">OUT</span> <span class="o">/</span> <span class="s2">"03_profiles"</span> <span class="o">/</span> <span class="s2">"profiles_pca_variance.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Variance explained by the two axes:"</span><span class="p">,</span> <span class="n">pca</span><span class="o">.</span><span class="n">explained_variance_ratio_</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="s2">"total"</span><span class="p">,</span> <span class="n">pca</span><span class="o">.</span><span class="n">explained_variance_ratio_</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
 <span class="n">load</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 </pre></div>
@@ -11411,7 +11414,7 @@ it is not what the clustering used. Axes are flipped where needed so that "more"
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6bccbbfd">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6e58008f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11427,7 +11430,7 @@ another weighted total (for example, total spending of the group divided by the 
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=3628875a">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f3030676">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11485,7 +11488,7 @@ another weighted total (for example, total spending of the group divided by the 
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=00c66d5f">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ec9e38a0">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11528,7 +11531,7 @@ another weighted total (for example, total spending of the group divided by the 
 <span class="c1"># groups, so cut the interval at those limits.</span>
 <span class="n">is_pct</span> <span class="o">=</span> <span class="n">outcomes_long</span><span class="o">.</span><span class="n">unit</span> <span class="o">==</span> <span class="s2">"%"</span>
 <span class="n">outcomes_long</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">is_pct</span><span class="p">,</span> <span class="p">[</span><span class="s2">"ci_low"</span><span class="p">,</span> <span class="s2">"ci_high"</span><span class="p">]]</span> <span class="o">=</span> <span class="n">outcomes_long</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">is_pct</span><span class="p">,</span> <span class="p">[</span><span class="s2">"ci_low"</span><span class="p">,</span> <span class="s2">"ci_high"</span><span class="p">]]</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
-<span class="n">outcomes_long</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"outcomes_by_profile.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">outcomes_long</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"05_outcomes"</span> <span class="o">/</span> <span class="s2">"outcomes_by_profile.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
 <span class="c1"># Checks: shares must add up to 100%</span>
 <span class="n">chk</span> <span class="o">=</span> <span class="n">outcomes_long</span><span class="p">[</span><span class="n">outcomes_long</span><span class="o">.</span><span class="n">profile</span> <span class="o">!=</span> <span class="s2">"All adults"</span><span class="p">]</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"metric"</span><span class="p">)</span><span class="o">.</span><span class="n">estimate</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
@@ -11709,7 +11712,7 @@ another weighted total (for example, total spending of the group divided by the 
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=fe29e531">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=45d9607f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11721,7 +11724,7 @@ spread across profiles, targeting one profile will miss many of them.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=28ae7d03">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=1344e0e2">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11735,7 +11738,7 @@ spread across profiles, targeting one profile will miss many of them.</p>
 <span class="n">spend_view</span><span class="p">[</span><span class="s2">"spend_to_population_ratio"</span><span class="p">]</span> <span class="o">=</span> <span class="n">spend_view</span><span class="o">.</span><span class="n">share_of_total_spend_pct</span> <span class="o">/</span> <span class="n">spend_view</span><span class="o">.</span><span class="n">pct_of_adults</span>
 <span class="c1"># Lift: how many times more high-cost adults per head than the average adult (1.0 = no better than random)</span>
 <span class="n">spend_view</span><span class="p">[</span><span class="s2">"high_cost_lift"</span><span class="p">]</span> <span class="o">=</span> <span class="n">spend_view</span><span class="o">.</span><span class="n">share_of_high_cost_adults_pct</span> <span class="o">/</span> <span class="n">spend_view</span><span class="o">.</span><span class="n">pct_of_adults</span>
-<span class="n">spend_view</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"spend_concentration.csv"</span><span class="p">)</span>
+<span class="n">spend_view</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"05_outcomes"</span> <span class="o">/</span> <span class="s2">"spend_concentration.csv"</span><span class="p">)</span>
 <span class="n">spend_view</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -11823,7 +11826,7 @@ spread across profiles, targeting one profile will miss many of them.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=792421a7">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=895f809e">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11832,10 +11835,14 @@ spread across profiles, targeting one profile will miss many of them.</p>
 <h3 id="5b.-Sick-but-disengaged-(Q4)">5b. Sick but disengaged (Q4)<a class="anchor-link" href="#5b.-Sick-but-disengaged-(Q4)">¶</a></h3><p>High need (2+ chronic conditions, or any limitation, or fair/poor physical health) and no contact with
 care all year. The priority subset also faces an access barrier (uninsured or delayed care for cost).
 This is a small group, so its intervals are wide.</p>
+<p><strong>What the words mean.</strong> <em>Sick</em> comes from survey answers (conditions a doctor has told the person about,
+limitations, self-rated health), so it is a broad definition. <em>No contact</em> means zero office, outpatient, ER or
+hospital visits during 2024; it does not mean "came once and did not return". Prescription fills do not count as
+contact, so some of these adults still fill prescriptions. The comparison group is sick adults who did have contact.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=5d39b1d9">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e423cdca">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11849,15 +11856,30 @@ This is a small group, so its intervals are wide.</p>
     <span class="n">est</span><span class="p">,</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">ratio_ci</span><span class="p">(</span><span class="n">I</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">feat</span><span class="p">)))</span>
     <span class="n">q4_rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">group</span><span class="o">=</span><span class="n">label</span><span class="p">,</span> <span class="n">measure</span><span class="o">=</span><span class="s2">"pct_of_adults"</span><span class="p">,</span> <span class="n">estimate</span><span class="o">=</span><span class="n">est</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="n">ci_low</span><span class="o">=</span><span class="n">lo</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="n">ci_high</span><span class="o">=</span><span class="n">hi</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
                         <span class="n">people_in_sample</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">I</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span> <span class="n">us_adults_millions</span><span class="o">=</span><span class="p">(</span><span class="n">feat</span><span class="o">.</span><span class="n">PERWT24F</span><span class="o">.</span><span class="n">values</span> <span class="o">*</span> <span class="n">I</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="mf">1e6</span><span class="p">))</span>
-<span class="c1"># Who are they? Share with each characteristic, within the sick-but-disengaged group</span>
-<span class="k">for</span> <span class="n">lab_</span><span class="p">,</span> <span class="n">col</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"uninsured"</span><span class="p">,</span> <span class="p">(</span><span class="n">feat</span><span class="o">.</span><span class="n">INSCOV24</span> <span class="o">==</span> <span class="mi">3</span><span class="p">)),</span> <span class="p">(</span><span class="s2">"delayed care for cost"</span><span class="p">,</span> <span class="p">(</span><span class="n">feat</span><span class="o">.</span><span class="n">delay_care_cost</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)),</span>
-                  <span class="p">(</span><span class="s2">"fair/poor physical health"</span><span class="p">,</span> <span class="p">(</span><span class="n">feat</span><span class="o">.</span><span class="n">poor_phys</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)),</span> <span class="p">(</span><span class="s2">"2+ chronic conditions"</span><span class="p">,</span> <span class="p">(</span><span class="n">feat</span><span class="o">.</span><span class="n">n_chronic</span> <span class="o">&gt;=</span> <span class="mi">2</span><span class="p">)),</span>
-                  <span class="p">(</span><span class="s2">"any prescription fill"</span><span class="p">,</span> <span class="p">(</span><span class="n">feat</span><span class="o">.</span><span class="n">any_rx</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)),</span> <span class="p">(</span><span class="s2">"income below low-income band"</span><span class="p">,</span> <span class="n">feat</span><span class="o">.</span><span class="n">POVCAT24</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]))]:</span>
-    <span class="n">est</span><span class="p">,</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">ratio_ci</span><span class="p">(</span><span class="n">col</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span> <span class="o">*</span> <span class="n">sd</span><span class="p">,</span> <span class="n">sd</span><span class="p">)</span>
-    <span class="n">q4_rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">group</span><span class="o">=</span><span class="s2">"Sick but disengaged"</span><span class="p">,</span> <span class="n">measure</span><span class="o">=</span><span class="sa">f</span><span class="s2">"pct_</span><span class="si">{</span><span class="n">lab_</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">estimate</span><span class="o">=</span><span class="n">est</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="n">ci_low</span><span class="o">=</span><span class="n">lo</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="n">ci_high</span><span class="o">=</span><span class="n">hi</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
-                        <span class="n">people_in_sample</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">sd</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span> <span class="n">us_adults_millions</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">))</span>
+<span class="c1"># Context for the dashboard chart: how many adults count as "sick" at all (high need), and the comparison group,</span>
+<span class="c1"># sick adults who DID have contact with care. Without a comparison, "34% fill a prescription" has no meaning.</span>
+<span class="n">hn_ind</span> <span class="o">=</span> <span class="n">feat</span><span class="o">.</span><span class="n">high_need</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+<span class="n">hc_ind</span> <span class="o">=</span> <span class="n">hn_ind</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">sd</span><span class="p">)</span>                  <span class="c1"># high need WITH at least one contact</span>
+<span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">I</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"High need (any contact)"</span><span class="p">,</span> <span class="n">hn_ind</span><span class="p">),</span> <span class="p">(</span><span class="s2">"High need, with contact"</span><span class="p">,</span> <span class="n">hc_ind</span><span class="p">)]:</span>
+    <span class="n">est</span><span class="p">,</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">ratio_ci</span><span class="p">(</span><span class="n">I</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">feat</span><span class="p">)))</span>
+    <span class="n">q4_rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">group</span><span class="o">=</span><span class="n">label</span><span class="p">,</span> <span class="n">measure</span><span class="o">=</span><span class="s2">"pct_of_adults"</span><span class="p">,</span> <span class="n">estimate</span><span class="o">=</span><span class="n">est</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="n">ci_low</span><span class="o">=</span><span class="n">lo</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="n">ci_high</span><span class="o">=</span><span class="n">hi</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
+                        <span class="n">people_in_sample</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">I</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span> <span class="n">us_adults_millions</span><span class="o">=</span><span class="p">(</span><span class="n">feat</span><span class="o">.</span><span class="n">PERWT24F</span><span class="o">.</span><span class="n">values</span> <span class="o">*</span> <span class="n">I</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="mf">1e6</span><span class="p">))</span>
+<span class="c1"># Who are they? Share with each characteristic, within the sick-but-disengaged group and within the comparison group</span>
+<span class="n">q4_traits</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"uninsured"</span><span class="p">,</span> <span class="p">(</span><span class="n">feat</span><span class="o">.</span><span class="n">INSCOV24</span> <span class="o">==</span> <span class="mi">3</span><span class="p">)),</span> <span class="p">(</span><span class="s2">"delayed care for cost"</span><span class="p">,</span> <span class="p">(</span><span class="n">feat</span><span class="o">.</span><span class="n">delay_care_cost</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)),</span>
+             <span class="p">(</span><span class="s2">"fair/poor physical health"</span><span class="p">,</span> <span class="p">(</span><span class="n">feat</span><span class="o">.</span><span class="n">poor_phys</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)),</span> <span class="p">(</span><span class="s2">"2+ chronic conditions"</span><span class="p">,</span> <span class="p">(</span><span class="n">feat</span><span class="o">.</span><span class="n">n_chronic</span> <span class="o">&gt;=</span> <span class="mi">2</span><span class="p">)),</span>
+             <span class="p">(</span><span class="s2">"any prescription fill"</span><span class="p">,</span> <span class="p">(</span><span class="n">feat</span><span class="o">.</span><span class="n">any_rx</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)),</span> <span class="p">(</span><span class="s2">"income below low-income band"</span><span class="p">,</span> <span class="n">feat</span><span class="o">.</span><span class="n">POVCAT24</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]))]</span>
+<span class="k">for</span> <span class="n">grp</span><span class="p">,</span> <span class="n">I</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"Sick but disengaged"</span><span class="p">,</span> <span class="n">sd</span><span class="p">),</span> <span class="p">(</span><span class="s2">"High need, with contact"</span><span class="p">,</span> <span class="n">hc_ind</span><span class="p">)]:</span>
+    <span class="k">for</span> <span class="n">lab_</span><span class="p">,</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">q4_traits</span><span class="p">:</span>
+        <span class="n">est</span><span class="p">,</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">ratio_ci</span><span class="p">(</span><span class="n">col</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span> <span class="o">*</span> <span class="n">I</span><span class="p">,</span> <span class="n">I</span><span class="p">)</span>
+        <span class="n">q4_rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">group</span><span class="o">=</span><span class="n">grp</span><span class="p">,</span> <span class="n">measure</span><span class="o">=</span><span class="sa">f</span><span class="s2">"pct_</span><span class="si">{</span><span class="n">lab_</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">estimate</span><span class="o">=</span><span class="n">est</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="n">ci_low</span><span class="o">=</span><span class="n">lo</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="n">ci_high</span><span class="o">=</span><span class="n">hi</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
+                            <span class="n">people_in_sample</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">I</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span> <span class="n">us_adults_millions</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">))</span>
+<span class="c1"># Which profile are the sick-but-disengaged in? (They are defined by "no contact", so almost all sit in the No-contact profile.)</span>
+<span class="n">in_nc</span> <span class="o">=</span> <span class="n">feat</span><span class="o">.</span><span class="n">profile</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="s2">"No contact, mostly low need"</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+<span class="n">est</span><span class="p">,</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">ratio_ci</span><span class="p">(</span><span class="n">in_nc</span> <span class="o">*</span> <span class="n">sd</span><span class="p">,</span> <span class="n">sd</span><span class="p">)</span>
+<span class="n">q4_rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">group</span><span class="o">=</span><span class="s2">"Sick but disengaged"</span><span class="p">,</span> <span class="n">measure</span><span class="o">=</span><span class="s2">"pct_in_no_contact_profile"</span><span class="p">,</span> <span class="n">estimate</span><span class="o">=</span><span class="n">est</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="n">ci_low</span><span class="o">=</span><span class="n">lo</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
+                    <span class="n">ci_high</span><span class="o">=</span><span class="n">hi</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="n">people_in_sample</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">sd</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span> <span class="n">us_adults_millions</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">))</span>
 <span class="n">q4</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">q4_rows</span><span class="p">)</span>
-<span class="n">q4</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"q4_sick_disengaged.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">q4</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"05_outcomes"</span> <span class="o">/</span> <span class="s2">"q4_sick_disengaged.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="n">q4</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -11921,6 +11943,26 @@ This is a small group, so its intervals are wide.</p>
 </tr>
 <tr>
 <th>2</th>
+<td>High need (any contact)</td>
+<td>pct_of_adults</td>
+<td>44.76</td>
+<td>43.58</td>
+<td>45.94</td>
+<td>7887</td>
+<td>119.58</td>
+</tr>
+<tr>
+<th>3</th>
+<td>High need, with contact</td>
+<td>pct_of_adults</td>
+<td>40.60</td>
+<td>39.48</td>
+<td>41.73</td>
+<td>7252</td>
+<td>108.48</td>
+</tr>
+<tr>
+<th>4</th>
 <td>Sick but disengaged</td>
 <td>pct_uninsured</td>
 <td>17.78</td>
@@ -11930,7 +11972,7 @@ This is a small group, so its intervals are wide.</p>
 <td>NaN</td>
 </tr>
 <tr>
-<th>3</th>
+<th>5</th>
 <td>Sick but disengaged</td>
 <td>pct_delayed care for cost</td>
 <td>10.97</td>
@@ -11940,7 +11982,7 @@ This is a small group, so its intervals are wide.</p>
 <td>NaN</td>
 </tr>
 <tr>
-<th>4</th>
+<th>6</th>
 <td>Sick but disengaged</td>
 <td>pct_fair/poor physical health</td>
 <td>31.48</td>
@@ -11950,7 +11992,7 @@ This is a small group, so its intervals are wide.</p>
 <td>NaN</td>
 </tr>
 <tr>
-<th>5</th>
+<th>7</th>
 <td>Sick but disengaged</td>
 <td>pct_2+ chronic conditions</td>
 <td>63.08</td>
@@ -11960,7 +12002,7 @@ This is a small group, so its intervals are wide.</p>
 <td>NaN</td>
 </tr>
 <tr>
-<th>6</th>
+<th>8</th>
 <td>Sick but disengaged</td>
 <td>pct_any prescription fill</td>
 <td>33.71</td>
@@ -11970,12 +12012,82 @@ This is a small group, so its intervals are wide.</p>
 <td>NaN</td>
 </tr>
 <tr>
-<th>7</th>
+<th>9</th>
 <td>Sick but disengaged</td>
 <td>pct_income below low-income band</td>
 <td>39.05</td>
 <td>34.61</td>
 <td>43.49</td>
+<td>635</td>
+<td>NaN</td>
+</tr>
+<tr>
+<th>10</th>
+<td>High need, with contact</td>
+<td>pct_uninsured</td>
+<td>2.41</td>
+<td>1.89</td>
+<td>2.93</td>
+<td>7252</td>
+<td>NaN</td>
+</tr>
+<tr>
+<th>11</th>
+<td>High need, with contact</td>
+<td>pct_delayed care for cost</td>
+<td>9.10</td>
+<td>8.22</td>
+<td>9.98</td>
+<td>7252</td>
+<td>NaN</td>
+</tr>
+<tr>
+<th>12</th>
+<td>High need, with contact</td>
+<td>pct_fair/poor physical health</td>
+<td>28.44</td>
+<td>26.92</td>
+<td>29.97</td>
+<td>7252</td>
+<td>NaN</td>
+</tr>
+<tr>
+<th>13</th>
+<td>High need, with contact</td>
+<td>pct_2+ chronic conditions</td>
+<td>85.20</td>
+<td>84.09</td>
+<td>86.30</td>
+<td>7252</td>
+<td>NaN</td>
+</tr>
+<tr>
+<th>14</th>
+<td>High need, with contact</td>
+<td>pct_any prescription fill</td>
+<td>92.37</td>
+<td>91.54</td>
+<td>93.20</td>
+<td>7252</td>
+<td>NaN</td>
+</tr>
+<tr>
+<th>15</th>
+<td>High need, with contact</td>
+<td>pct_income below low-income band</td>
+<td>28.73</td>
+<td>26.92</td>
+<td>30.55</td>
+<td>7252</td>
+<td>NaN</td>
+</tr>
+<tr>
+<th>16</th>
+<td>Sick but disengaged</td>
+<td>pct_in_no_contact_profile</td>
+<td>99.63</td>
+<td>99.28</td>
+<td>99.98</td>
 <td>635</td>
 <td>NaN</td>
 </tr>
@@ -11987,7 +12099,7 @@ This is a small group, so its intervals are wide.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=05796451">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=bb357d7b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -12015,7 +12127,7 @@ The No-contact profile is left out of ER and spending comparisons because those 
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=739cec80">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=381fe179">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -12059,7 +12171,7 @@ The No-contact profile is left out of ER and spending comparisons because those 
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=67685969">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e453ef1b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -12069,7 +12181,7 @@ The No-contact profile is left out of ER and spending comparisons because those 
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c1a7c78f">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=d5a8cc9b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -12091,7 +12203,7 @@ The No-contact profile is left out of ER and spending comparisons because those 
         <span class="n">mix_rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">dimension</span><span class="o">=</span><span class="n">dim</span><span class="p">,</span> <span class="n">group</span><span class="o">=</span><span class="n">label</span><span class="p">,</span> <span class="n">people</span><span class="o">=</span><span class="n">n_people</span><span class="p">,</span> <span class="n">profile</span><span class="o">=</span><span class="n">n</span><span class="p">,</span> <span class="n">pct_of_group</span><span class="o">=</span><span class="n">est</span><span class="p">,</span> <span class="n">ci_low</span><span class="o">=</span><span class="n">lo</span><span class="p">,</span> <span class="n">ci_high</span><span class="o">=</span><span class="n">hi</span><span class="p">,</span>
                              <span class="n">overall_pct</span><span class="o">=</span><span class="n">overall</span><span class="p">[</span><span class="n">n</span><span class="p">],</span> <span class="n">gap_pp</span><span class="o">=</span><span class="n">gap</span><span class="p">,</span> <span class="n">flag</span><span class="o">=</span><span class="n">flag</span><span class="p">))</span>
 <span class="n">fair_mix</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">mix_rows</span><span class="p">)</span>
-<span class="n">fair_mix</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"fairness_profile_mix.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">fair_mix</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"06_fairness"</span> <span class="o">/</span> <span class="s2">"fairness_profile_mix.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Profile-mix comparisons: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">fair_mix</span><span class="p">)</span><span class="si">}</span><span class="s2">; flagged: </span><span class="si">{</span><span class="p">(</span><span class="n">fair_mix</span><span class="o">.</span><span class="n">flag</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s1">'over-represented'</span><span class="p">,</span><span class="s1">'under-represented'</span><span class="p">]))</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="n">fair_mix</span><span class="p">[</span><span class="n">fair_mix</span><span class="o">.</span><span class="n">flag</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s2">"over-represented"</span><span class="p">,</span> <span class="s2">"under-represented"</span><span class="p">])]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)[</span>
     <span class="p">[</span><span class="s2">"dimension"</span><span class="p">,</span> <span class="s2">"group"</span><span class="p">,</span> <span class="s2">"profile"</span><span class="p">,</span> <span class="s2">"pct_of_group"</span><span class="p">,</span> <span class="s2">"overall_pct"</span><span class="p">,</span> <span class="s2">"gap_pp"</span><span class="p">,</span> <span class="s2">"flag"</span><span class="p">]]</span>
@@ -12490,7 +12602,7 @@ The No-contact profile is left out of ER and spending comparisons because those 
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ff2ab77c">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=731eac73">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -12500,7 +12612,7 @@ The No-contact profile is left out of ER and spending comparisons because those 
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a26faa15">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b92e1f6e">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -12527,7 +12639,7 @@ The No-contact profile is left out of ER and spending comparisons because those 
                                <span class="n">group_value</span><span class="o">=</span><span class="n">r1</span> <span class="o">*</span> <span class="n">scale</span><span class="p">,</span> <span class="n">rest_of_profile</span><span class="o">=</span><span class="n">r2</span> <span class="o">*</span> <span class="n">scale</span><span class="p">,</span> <span class="n">difference</span><span class="o">=</span><span class="n">d</span> <span class="o">*</span> <span class="n">scale</span><span class="p">,</span>
                                <span class="n">ci_low</span><span class="o">=</span><span class="n">lo</span> <span class="o">*</span> <span class="n">scale</span><span class="p">,</span> <span class="n">ci_high</span><span class="o">=</span><span class="n">hi</span> <span class="o">*</span> <span class="n">scale</span><span class="p">,</span> <span class="n">flag</span><span class="o">=</span><span class="n">flag</span><span class="p">))</span>
 <span class="n">fair_within</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">within</span><span class="p">)</span>
-<span class="n">fair_within</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"fairness_within_profile.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">fair_within</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"06_fairness"</span> <span class="o">/</span> <span class="s2">"fairness_within_profile.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="n">n_tests</span> <span class="o">=</span> <span class="nb">int</span><span class="p">((</span><span class="n">fair_within</span><span class="o">.</span><span class="n">flag</span> <span class="o">!=</span> <span class="s2">"too thin"</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
 <span class="n">n_flag</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">fair_within</span><span class="o">.</span><span class="n">flag</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s2">"higher"</span><span class="p">,</span> <span class="s2">"lower"</span><span class="p">])</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Within-profile comparisons judged: </span><span class="si">{</span><span class="n">n_tests</span><span class="si">}</span><span class="s2">; flagged: </span><span class="si">{</span><span class="n">n_flag</span><span class="si">}</span><span class="s2">; expected by chance alone at 99%: about </span><span class="si">{</span><span class="mf">0.01</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n_tests</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
@@ -12940,7 +13052,7 @@ Too thin to judge: 12
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5084d797">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4343309e">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -12950,7 +13062,7 @@ Too thin to judge: 12
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=4df207fc">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=1b4a8f7c">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -12969,7 +13081,7 @@ Too thin to judge: 12
     <span class="n">unmet</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">dimension</span><span class="o">=</span><span class="n">dim</span><span class="p">,</span> <span class="n">group</span><span class="o">=</span><span class="n">label</span><span class="p">,</span> <span class="n">high_need_people</span><span class="o">=</span><span class="n">n_cell</span><span class="p">,</span> <span class="n">pct_no_contact</span><span class="o">=</span><span class="n">r1</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
                       <span class="n">rest_of_high_need_pct</span><span class="o">=</span><span class="n">r2</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="n">difference_pp</span><span class="o">=</span><span class="n">d</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="n">ci_low</span><span class="o">=</span><span class="n">lo</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="n">ci_high</span><span class="o">=</span><span class="n">hi</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="n">flag</span><span class="o">=</span><span class="n">flag</span><span class="p">))</span>
 <span class="n">fair_unmet</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">unmet</span><span class="p">)</span>
-<span class="n">fair_unmet</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"fairness_unmet_need.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">fair_unmet</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"06_fairness"</span> <span class="o">/</span> <span class="s2">"fairness_unmet_need.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="n">fair_unmet</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -13249,7 +13361,7 @@ Too thin to judge: 12
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8b45470b">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e0a89c72">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -13268,7 +13380,7 @@ which makes it slightly conservative). It shows association, not cause.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=9d53efed">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=fbedfce7">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -13317,7 +13429,7 @@ which makes it slightly conservative). It shows association, not cause.</p>
 
 <span class="n">or_all</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">or_table</span><span class="p">(</span><span class="n">m_unadj</span><span class="p">,</span> <span class="s2">"Race only (unadjusted)"</span><span class="p">),</span> <span class="n">or_table</span><span class="p">(</span><span class="n">m_adj</span><span class="p">,</span> <span class="s2">"Adjusted: race + age + insurance + income + sex"</span><span class="p">)])</span>
 <span class="n">or_all</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s2">"term"</span>
-<span class="n">or_all</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"fairness_adjusted_unmet_need.csv"</span><span class="p">)</span>
+<span class="n">or_all</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"06_fairness"</span> <span class="o">/</span> <span class="s2">"fairness_adjusted_unmet_need.csv"</span><span class="p">)</span>
 
 <span class="c1"># Same thing in percentages: share with no contact for each race group if every high-need adult had the SAME</span>
 <span class="c1"># age, insurance, income and sex mix (the average mix of all high-need adults). This is "standardisation".</span>
@@ -13330,7 +13442,7 @@ which makes it slightly conservative). It shows association, not cause.</p>
     <span class="n">std</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">race</span><span class="o">=</span><span class="n">lvl</span><span class="p">,</span> <span class="n">high_need_people</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">g</span><span class="p">),</span> <span class="n">observed_pct_no_contact</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">average</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">no_contact</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="n">g</span><span class="o">.</span><span class="n">PERWT24F</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
                     <span class="n">adjusted_pct_no_contact</span><span class="o">=</span><span class="n">p_adj</span> <span class="o">*</span> <span class="mi">100</span><span class="p">))</span>
 <span class="n">std</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">std</span><span class="p">)</span>
-<span class="n">std</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"fairness_adjusted_race_standardised.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">std</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"06_fairness"</span> <span class="o">/</span> <span class="s2">"fairness_adjusted_race_standardised.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Odds ratios for the race terms, unadjusted vs adjusted (99</span><span class="si">% i</span><span class="s2">ntervals):"</span><span class="p">)</span>
 <span class="n">race_terms</span> <span class="o">=</span> <span class="n">or_all</span><span class="p">[</span><span class="n">or_all</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"race_lbl"</span><span class="p">)]</span>
 <span class="n">race_terms</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
@@ -13458,7 +13570,7 @@ which makes it slightly conservative). It shows association, not cause.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c3a6f12c">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c34061bf">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -13546,7 +13658,7 @@ which makes it slightly conservative). It shows association, not cause.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=902ad43f">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=feaae131">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -13690,7 +13802,7 @@ which makes it slightly conservative). It shows association, not cause.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1c78becb">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=fa4ff596">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -13702,7 +13814,7 @@ sampling units within each stratum 300 times, refit, and take the 0.5th and 99.5
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=bc6ba6d0">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=727ec43e">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -13738,7 +13850,7 @@ sampling units within each stratum 300 times, refit, and take the 0.5th and 99.5
                          <span class="n">reported_ci_low</span><span class="o">=</span><span class="n">adj_race</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">name</span><span class="p">,</span> <span class="s2">"ci_low"</span><span class="p">],</span> <span class="n">reported_ci_high</span><span class="o">=</span><span class="n">adj_race</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">name</span><span class="p">,</span> <span class="s2">"ci_high"</span><span class="p">],</span>
                          <span class="n">same_conclusion</span><span class="o">=</span><span class="p">((</span><span class="n">lo</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span><span class="n">hi</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">))</span> <span class="o">==</span> <span class="p">((</span><span class="n">adj_race</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">name</span><span class="p">,</span> <span class="s2">"ci_low"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span><span class="n">adj_race</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">name</span><span class="p">,</span> <span class="s2">"ci_high"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">))))</span>
 <span class="n">boot_chk</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">chk_rows</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
-<span class="n">boot_chk</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"fairness_adjusted_bootstrap_check.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">boot_chk</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"06_fairness"</span> <span class="o">/</span> <span class="s2">"fairness_adjusted_bootstrap_check.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">boot</span><span class="p">)</span><span class="si">}</span><span class="s2"> bootstrap fits; all conclusions agree: </span><span class="si">{</span><span class="nb">bool</span><span class="p">(</span><span class="n">boot_chk</span><span class="o">.</span><span class="n">same_conclusion</span><span class="o">.</span><span class="n">all</span><span class="p">())</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="n">boot_chk</span>
 </pre></div>
@@ -13836,7 +13948,7 @@ sampling units within each stratum 300 times, refit, and take the 0.5th and 99.5
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d3c796e1">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4d4c9f76">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -13856,7 +13968,7 @@ overall high-need average <strong>and</strong> it differs from it by at least 5 
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=1f1dde63">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=fca3a76e">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -13909,7 +14021,7 @@ overall high-need average <strong>and</strong> it differs from it by at least 5 
                               <span class="s2">"below"</span> <span class="k">if</span> <span class="p">(</span><span class="n">h</span> <span class="o">&lt;</span> <span class="n">ov</span> <span class="ow">and</span> <span class="n">ov</span> <span class="o">-</span> <span class="n">e</span> <span class="o">&gt;=</span> <span class="n">GAP_PP</span><span class="p">)</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
 <span class="n">unmet_adj</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
-<span class="n">unmet_adj</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"fairness_unmet_observed_vs_adjusted.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">unmet_adj</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"06_fairness"</span> <span class="o">/</span> <span class="s2">"fairness_unmet_observed_vs_adjusted.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
 <span class="c1"># Cross-check: for race this must match the standardised table from 6d</span>
 <span class="n">chk_</span> <span class="o">=</span> <span class="n">unmet_adj</span><span class="p">[</span><span class="n">unmet_adj</span><span class="o">.</span><span class="n">dimension</span> <span class="o">==</span> <span class="s2">"Race/ethnicity"</span><span class="p">]</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"group"</span><span class="p">)</span><span class="o">.</span><span class="n">adjusted_pct</span>
@@ -14241,7 +14353,7 @@ overall high-need average <strong>and</strong> it differs from it by at least 5 
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=03cb21d9">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c7838ca9">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -14255,7 +14367,7 @@ test design. <strong>Targets are left for the clinical and operations owners to 
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=2d8dab54">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=5004620e">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -14285,6 +14397,7 @@ test design. <strong>Targets are left for the clinical and operations owners to 
 
 <span class="n">R</span><span class="p">,</span> <span class="n">NC</span><span class="p">,</span> <span class="n">HN</span><span class="p">,</span> <span class="n">SR</span> <span class="o">=</span> <span class="n">PROFILE_ORDER</span>
 <span class="n">sd_in_nc</span> <span class="o">=</span> <span class="n">prof_share</span><span class="p">(</span><span class="n">feat</span><span class="o">.</span><span class="n">sick_disengaged</span><span class="o">.</span><span class="n">values</span> <span class="o">==</span> <span class="mi">1</span><span class="p">,</span> <span class="n">NC</span><span class="p">)</span>
+<span class="n">hn_in_nc_pct</span> <span class="o">=</span> <span class="n">ratio_ci</span><span class="p">((</span><span class="n">feat</span><span class="o">.</span><span class="n">high_need</span><span class="o">.</span><span class="n">values</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span> <span class="o">*</span> <span class="n">prof_ind</span><span class="p">[</span><span class="n">NC</span><span class="p">],</span> <span class="n">prof_ind</span><span class="p">[</span><span class="n">NC</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">100</span>   <span class="c1"># plain-text figure for the playbook</span>
 <span class="n">sd_all</span><span class="p">,</span> <span class="n">sd_lo</span><span class="p">,</span> <span class="n">sd_hi</span> <span class="o">=</span> <span class="n">ratio_ci</span><span class="p">(</span><span class="n">feat</span><span class="o">.</span><span class="n">sick_disengaged</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">feat</span><span class="p">)))</span>
 <span class="n">unins_row</span> <span class="o">=</span> <span class="n">fair_unmet</span><span class="p">[(</span><span class="n">fair_unmet</span><span class="o">.</span><span class="n">dimension</span> <span class="o">==</span> <span class="s2">"Insurance"</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">fair_unmet</span><span class="o">.</span><span class="n">group</span> <span class="o">==</span> <span class="s2">"Uninsured"</span><span class="p">)]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 <span class="n">black_or</span> <span class="o">=</span> <span class="n">or_all</span><span class="p">[(</span><span class="n">or_all</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"Adjusted"</span><span class="p">))</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">or_all</span><span class="o">.</span><span class="n">index</span> <span class="o">==</span> <span class="s2">"race_lbl: Black non-Hispanic"</span><span class="p">)]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
@@ -14294,6 +14407,11 @@ test design. <strong>Targets are left for the clinical and operations owners to 
 
 <span class="n">playbook</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span>
     <span class="nb">dict</span><span class="p">(</span><span class="n">profile</span><span class="o">=</span><span class="n">R</span><span class="p">,</span> <span class="n">share_of_adults</span><span class="o">=</span><span class="n">show</span><span class="p">(</span><span class="s2">"pct_of_adults"</span><span class="p">,</span> <span class="n">R</span><span class="p">),</span>
+         <span class="n">who_they_are</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Adults who use regular care (office visits, prescriptions) and are mostly stable. </span><span class="si">{</span><span class="n">ob</span><span class="p">(</span><span class="s1">'pct_any_er'</span><span class="p">,</span><span class="w"> </span><span class="n">R</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">% had an ER visit."</span><span class="p">,</span>
+         <span class="n">action</span><span class="o">=</span><span class="s2">"Keep care as it is; no new program for the whole group. Build an early-warning list that flags people whose health is "</span>
+                <span class="s2">"getting worse (a recent ER visit or a new chronic condition), so a care team can step in before they become high-cost."</span><span class="p">,</span>
+         <span class="n">starting_point</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">ob</span><span class="p">(</span><span class="s1">'share_of_high_cost_adults_pct'</span><span class="p">,</span><span class="w"> </span><span class="n">R</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">% of the costliest adults are in this group. A program aimed only at "</span>
+                        <span class="sa">f</span><span class="s2">"the high-need group would reach just </span><span class="si">{</span><span class="n">ob</span><span class="p">(</span><span class="s1">'share_of_high_cost_adults_pct'</span><span class="p">,</span><span class="w"> </span><span class="n">HN</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">% of them."</span><span class="p">,</span>
          <span class="n">who_acts</span><span class="o">=</span><span class="s2">"Analytics and care management; market access for program targeting"</span><span class="p">,</span>
          <span class="n">what_changes</span><span class="o">=</span><span class="s2">"No blanket program. Add a within-profile rising-risk watch (for example a recent ER visit or a new "</span>
                       <span class="s2">"chronic condition) so the high-cost adults who sit in this large group are reached early."</span><span class="p">,</span>
@@ -14304,6 +14422,12 @@ test design. <strong>Targets are left for the clinical and operations owners to 
          <span class="n">test_design</span><span class="o">=</span><span class="s2">"Staggered rollout of the watch list across sites; compare ER use and spending with sites not yet started"</span><span class="p">,</span>
          <span class="n">caution</span><span class="o">=</span><span class="s2">"Cross-sectional data cannot tell who will become high-cost next year. A trajectory model is needed (exercise B1)."</span><span class="p">),</span>
     <span class="nb">dict</span><span class="p">(</span><span class="n">profile</span><span class="o">=</span><span class="n">NC</span><span class="p">,</span> <span class="n">share_of_adults</span><span class="o">=</span><span class="n">show</span><span class="p">(</span><span class="s2">"pct_of_adults"</span><span class="p">,</span> <span class="n">NC</span><span class="p">),</span>
+         <span class="n">who_they_are</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Adults with no office, outpatient, ER or hospital visit all year. Mostly younger and healthy; </span><span class="si">{</span><span class="n">hn_in_nc_pct</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">% report several chronic conditions, a limitation or fair/poor health."</span><span class="p">,</span>
+         <span class="n">action</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Do not contact everyone: only about </span><span class="si">{</span><span class="n">hn_in_nc_pct</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">% of this group are sick. Find the sick ones "</span>
+                <span class="sa">f</span><span class="s2">"(about </span><span class="si">{</span><span class="p">(</span><span class="n">feat</span><span class="o">.</span><span class="n">PERWT24F</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">feat</span><span class="o">.</span><span class="n">sick_disengaged</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1e6</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> million adults) and invite them to book a visit. "</span>
+                <span class="sa">f</span><span class="s2">"Help the uninsured enrol in coverage first."</span><span class="p">,</span>
+         <span class="n">starting_point</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">sd_all</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">% of all adults are sick with no care contact. "</span>
+                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">unins_row</span><span class="o">.</span><span class="n">pct_no_contact</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">% of uninsured high-need adults had none, against </span><span class="si">{</span><span class="n">unins_row</span><span class="o">.</span><span class="n">rest_of_high_need_pct</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">% of the others."</span><span class="p">,</span>
          <span class="n">who_acts</span><span class="o">=</span><span class="s2">"Operations (outreach), clinical (triage), market access (enrollment help)"</span><span class="p">,</span>
          <span class="n">what_changes</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Do not treat the whole profile: </span><span class="si">{</span><span class="n">sd_in_nc</span><span class="si">}</span><span class="s2"> are high need. Reach out only to the sick-but-disengaged subset. "</span>
                       <span class="sa">f</span><span class="s2">"For uninsured adults, start with enrollment navigation."</span><span class="p">,</span>
@@ -14315,6 +14439,12 @@ test design. <strong>Targets are left for the clinical and operations owners to 
          <span class="n">test_design</span><span class="o">=</span><span class="s2">"Randomise eligible sick-but-disengaged adults to outreach or usual care; primary outcome is a contact within 90 days"</span><span class="p">,</span>
          <span class="n">caution</span><span class="o">=</span><span class="s2">"'No contact' is a proxy for unmet need, not a measure of it. This profile's low cost is true by definition."</span><span class="p">),</span>
     <span class="nb">dict</span><span class="p">(</span><span class="n">profile</span><span class="o">=</span><span class="n">HN</span><span class="p">,</span> <span class="n">share_of_adults</span><span class="o">=</span><span class="n">show</span><span class="p">(</span><span class="s2">"pct_of_adults"</span><span class="p">,</span> <span class="n">HN</span><span class="p">),</span>
+         <span class="n">who_they_are</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Adults with the most health problems, who often need the ER or hospital. </span><span class="si">{</span><span class="n">ob</span><span class="p">(</span><span class="s1">'pct_any_er'</span><span class="p">,</span><span class="w"> </span><span class="n">HN</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">% had an ER visit; "</span>
+                      <span class="sa">f</span><span class="s2">"they account for </span><span class="si">{</span><span class="n">ob</span><span class="p">(</span><span class="s1">'share_of_total_spend_pct'</span><span class="p">,</span><span class="w"> </span><span class="n">HN</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">% of all spending."</span><span class="p">,</span>
+         <span class="n">action</span><span class="o">=</span><span class="s2">"Assign care managers. Follow up after every hospital stay, review medicines, screen for depression and anxiety, "</span>
+                <span class="s2">"and coordinate specialist visits."</span><span class="p">,</span>
+         <span class="n">starting_point</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">ob</span><span class="p">(</span><span class="s1">'pct_any_er'</span><span class="p">,</span><span class="w"> </span><span class="n">HN</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">% had an ER visit and </span><span class="si">{</span><span class="n">ob</span><span class="p">(</span><span class="s1">'pct_any_inpatient'</span><span class="p">,</span><span class="w"> </span><span class="n">HN</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">% a hospital stay. "</span>
+                        <span class="sa">f</span><span class="s2">"Average spending is $</span><span class="si">{</span><span class="n">ob</span><span class="p">(</span><span class="s1">'mean_spend_usd'</span><span class="p">,</span><span class="w"> </span><span class="n">HN</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2"> a year."</span><span class="p">,</span>
          <span class="n">who_acts</span><span class="o">=</span><span class="s2">"Clinical (care management, pharmacy), operations (discharge follow-up), behavioral health"</span><span class="p">,</span>
          <span class="n">what_changes</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Intensive care management: follow-up after hospital stays, medication review "</span>
                       <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">ob</span><span class="p">(</span><span class="s1">'mean_rx_fills'</span><span class="p">,</span><span class="w"> </span><span class="n">HN</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> prescription fills a year on average), mental health screening "</span>
@@ -14326,6 +14456,12 @@ test design. <strong>Targets are left for the clinical and operations owners to 
          <span class="n">test_design</span><span class="o">=</span><span class="s2">"Waitlist-control pilot: enrol half now and half later, then compare"</span><span class="p">,</span>
          <span class="n">caution</span><span class="o">=</span><span class="s2">"People chosen for being high-cost tend to cost less the next year anyway (regression to the mean), so a control group is essential."</span><span class="p">),</span>
     <span class="nb">dict</span><span class="p">(</span><span class="n">profile</span><span class="o">=</span><span class="n">SR</span><span class="p">,</span> <span class="n">share_of_adults</span><span class="o">=</span><span class="n">show</span><span class="p">(</span><span class="s2">"pct_of_adults"</span><span class="p">,</span> <span class="n">SR</span><span class="p">),</span>
+         <span class="n">who_they_are</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Adults facing cost and social barriers (low education, delayed care because of cost, public insurance) who use the ER more. "</span>
+                      <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">ob</span><span class="p">(</span><span class="s1">'pct_any_er'</span><span class="p">,</span><span class="w"> </span><span class="n">SR</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">% had an ER visit."</span><span class="p">,</span>
+         <span class="n">action</span><span class="o">=</span><span class="s2">"Ask about food, transport and cost problems and connect people to help. Offer a nurse phone line and urgent-care "</span>
+                <span class="s2">"clinics as an alternative to the ER. Treat this as a pilot, because this profile is the least stable."</span><span class="p">,</span>
+         <span class="n">starting_point</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">ob</span><span class="p">(</span><span class="s1">'pct_any_er'</span><span class="p">,</span><span class="w"> </span><span class="n">SR</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">% had an ER visit, against </span><span class="si">{</span><span class="n">ob</span><span class="p">(</span><span class="s1">'pct_any_er'</span><span class="p">,</span><span class="w"> </span><span class="n">R</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">% of routine users. "</span>
+                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prof_share</span><span class="p">(</span><span class="n">feat</span><span class="o">.</span><span class="n">delay_care_cost</span><span class="o">.</span><span class="n">values</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">SR</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">' ('</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2"> delayed care because of cost."</span><span class="p">,</span>
          <span class="n">who_acts</span><span class="o">=</span><span class="s2">"Operations with community partners; market access (public programs); clinical (nurse line)"</span><span class="p">,</span>
          <span class="n">what_changes</span><span class="o">=</span><span class="s2">"Screen for social needs and connect people to food, transport and cost help; offer a nurse line and urgent-care "</span>
                       <span class="s2">"alternatives to the ER."</span><span class="p">,</span>
@@ -14338,6 +14474,11 @@ test design. <strong>Targets are left for the clinical and operations owners to 
          <span class="n">caution</span><span class="o">=</span><span class="s2">"This profile is separated mainly by low education. Its higher ER use is an association, and its spending is not clearly "</span>
                  <span class="s2">"different from routine users."</span><span class="p">),</span>
     <span class="nb">dict</span><span class="p">(</span><span class="n">profile</span><span class="o">=</span><span class="s2">"All profiles (equity safeguard)"</span><span class="p">,</span> <span class="n">share_of_adults</span><span class="o">=</span><span class="s2">"100%"</span><span class="p">,</span>
+         <span class="n">who_they_are</span><span class="o">=</span><span class="s2">"All adults, looked at by insurance, race and ethnicity, income, sex and age."</span><span class="p">,</span>
+         <span class="n">action</span><span class="o">=</span><span class="s2">"Every quarter, check whether some groups (for example uninsured, Hispanic, Black or low-income adults) are going without care. "</span>
+                <span class="s2">"Pair this with help to enrol in insurance."</span><span class="p">,</span>
+         <span class="n">starting_point</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Uninsured high-need adults are </span><span class="si">{</span><span class="n">unins_row</span><span class="o">.</span><span class="n">difference_pp</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> points more likely to have had no care contact "</span>
+                        <span class="sa">f</span><span class="s2">"(99% interval </span><span class="si">{</span><span class="n">unins_row</span><span class="o">.</span><span class="n">ci_low</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">unins_row</span><span class="o">.</span><span class="n">ci_high</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">)."</span><span class="p">,</span>
          <span class="n">who_acts</span><span class="o">=</span><span class="s2">"Analytics, compliance and clinical leadership"</span><span class="p">,</span>
          <span class="n">what_changes</span><span class="o">=</span><span class="s2">"Track unmet need each quarter by insurance, race and ethnicity, income, sex and age, using the same flag rule. "</span>
                       <span class="s2">"Pair with insurance enrollment support."</span><span class="p">,</span>
@@ -14350,7 +14491,7 @@ test design. <strong>Targets are left for the clinical and operations owners to 
 <span class="p">])</span>
 <span class="n">playbook</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"profile_id"</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
 <span class="n">playbook</span><span class="p">[</span><span class="s2">"target"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"To be set with the clinical and operations owners"</span>
-<span class="n">playbook</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"playbook.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">playbook</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"07_playbook"</span> <span class="o">/</span> <span class="s2">"playbook.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="n">playbook</span><span class="p">[[</span><span class="s2">"profile"</span><span class="p">,</span> <span class="s2">"who_acts"</span><span class="p">,</span> <span class="s2">"when"</span><span class="p">,</span> <span class="s2">"kpi"</span><span class="p">,</span> <span class="s2">"baseline"</span><span class="p">]]</span>
 </pre></div>
 </div>
@@ -14438,7 +14579,7 @@ test design. <strong>Targets are left for the clinical and operations owners to 
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=351a9e91">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f16c3196">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -14455,7 +14596,7 @@ test design. <strong>Targets are left for the clinical and operations owners to 
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b034b189">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b0f957c9">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -14468,7 +14609,7 @@ compare. Because their weight is zero, population estimates cannot change; the q
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=8c422a71">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=364c310a">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -14519,7 +14660,7 @@ compare. Because their weight is zero, population estimates cannot change; the q
 <span class="n">zw_place</span> <span class="o">=</span> <span class="n">lab_all</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">zw_feat</span><span class="o">.</span><span class="n">index</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">new_names</span><span class="p">)</span><span class="o">.</span><span class="n">value_counts</span><span class="p">(</span><span class="n">normalize</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">PROFILE_ORDER</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span>
 <span class="n">main_place</span> <span class="o">=</span> <span class="n">feat</span><span class="o">.</span><span class="n">profile</span><span class="o">.</span><span class="n">value_counts</span><span class="p">(</span><span class="n">normalize</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">PROFILE_ORDER</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span>
 <span class="n">zw_tbl2</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"main_cohort_pct_unweighted"</span><span class="p">:</span> <span class="n">main_place</span><span class="p">,</span> <span class="s2">"zero_weight_adults_pct"</span><span class="p">:</span> <span class="n">zw_place</span><span class="p">})</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
-<span class="n">zw_tbl2</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"sensitivity_zero_weight.csv"</span><span class="p">)</span>
+<span class="n">zw_tbl2</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"08_sensitivity"</span> <span class="o">/</span> <span class="s2">"sensitivity_zero_weight.csv"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Agreement of main-cohort assignments after re-including zero-weight adults (ARI): </span><span class="si">{</span><span class="n">ari_zw</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="n">zw_tbl2</span>
 </pre></div>
@@ -14592,7 +14733,7 @@ compare. Because their weight is zero, population estimates cannot change; the q
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=359c0b47">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c81a1ab1">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -14602,7 +14743,7 @@ compare. Because their weight is zero, population estimates cannot change; the q
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ebcb38ae">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=8341482b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -14630,7 +14771,7 @@ compare. Because their weight is zero, population estimates cannot change; the q
                      <span class="n">smallest_profile_pct</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">base_lab</span><span class="p">)</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">base_lab</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
                      <span class="n">agreement_with_chosen_ari</span><span class="o">=</span><span class="n">adjusted_rand_score</span><span class="p">(</span><span class="n">base_lab</span><span class="p">,</span> <span class="n">feat</span><span class="o">.</span><span class="n">cluster_raw</span><span class="o">.</span><span class="n">values</span><span class="p">)))</span>
 <span class="n">scal</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
-<span class="n">scal</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"sensitivity_scaling.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">scal</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"08_sensitivity"</span> <span class="o">/</span> <span class="s2">"sensitivity_scaling.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="n">scal</span>
 </pre></div>
 </div>
@@ -14710,7 +14851,7 @@ compare. Because their weight is zero, population estimates cannot change; the q
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=dce29db1">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4b059128">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -14720,7 +14861,7 @@ compare. Because their weight is zero, population estimates cannot change; the q
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=89f930f4">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ab7ca9e7">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -14741,7 +14882,7 @@ compare. Because their weight is zero, population estimates cannot change; the q
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">definition</span><span class="o">=</span><span class="n">name</span><span class="p">,</span> <span class="n">pct_of_adults</span><span class="o">=</span><span class="n">e</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="n">ci_low</span><span class="o">=</span><span class="n">lo</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="n">ci_high</span><span class="o">=</span><span class="n">hi</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
                      <span class="n">people_in_sample</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span> <span class="n">us_adults_millions</span><span class="o">=</span><span class="p">(</span><span class="n">feat</span><span class="o">.</span><span class="n">PERWT24F</span><span class="o">.</span><span class="n">values</span> <span class="o">*</span> <span class="n">a</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="mf">1e6</span><span class="p">))</span>
 <span class="n">q4_sens</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
-<span class="n">q4_sens</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"sensitivity_q4_definition.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">q4_sens</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"08_sensitivity"</span> <span class="o">/</span> <span class="s2">"sensitivity_q4_definition.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="n">q4_sens</span>
 </pre></div>
 </div>
@@ -14817,7 +14958,7 @@ compare. Because their weight is zero, population estimates cannot change; the q
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=bfaefb28">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=91e67f26">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -14827,7 +14968,7 @@ compare. Because their weight is zero, population estimates cannot change; the q
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=07dcdd9a">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f754101b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -14844,7 +14985,7 @@ compare. Because their weight is zero, population estimates cannot change; the q
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">high_cost_definition</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Top </span><span class="si">{</span><span class="n">top_pct</span><span class="si">}</span><span class="s2">% (spend &gt;= $</span><span class="si">{</span><span class="n">thr</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span> <span class="n">profile</span><span class="o">=</span><span class="n">n</span><span class="p">,</span>
                          <span class="n">share_of_high_cost_adults_pct</span><span class="o">=</span><span class="n">e</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="n">ci_low</span><span class="o">=</span><span class="nb">max</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="n">ci_high</span><span class="o">=</span><span class="nb">min</span><span class="p">(</span><span class="n">hi</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">))</span>
 <span class="n">hc_sens</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
-<span class="n">hc_sens</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"sensitivity_high_cost_threshold.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">hc_sens</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUT</span> <span class="o">/</span> <span class="s2">"08_sensitivity"</span> <span class="o">/</span> <span class="s2">"sensitivity_high_cost_threshold.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="n">hc_sens</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">"profile"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"high_cost_definition"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"share_of_high_cost_adults_pct"</span><span class="p">)</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">PROFILE_ORDER</span><span class="p">)</span>
 </pre></div>
 </div>

@@ -1,6 +1,6 @@
 # Q&A prep sheet
 
-Where a number appears, the table it comes from is in `outputs/` (name in brackets). Decisions and reasons: `docs/decisions.md`.
+Where a number appears, the table it comes from is in a sub-folder of `outputs/` (file name in brackets). Decisions and reasons: `docs/decisions.md`.
 Say "I tested that" only for items marked tested. Items marked **not tested** are honest gaps.
 
 ## 1. Sensitivity tests

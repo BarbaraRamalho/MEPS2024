@@ -25,12 +25,15 @@ pd.set_option("display.width", 170, "display.max_columns", 40, "display.max_colw
 
 # Find the project folder, whether we run from the project root or from inside notebooks/.
 ROOT = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()
-OUT = ROOT / "outputs"   # every table we save goes here
+OUT = ROOT / "outputs"   # every table we save goes here, in one sub-folder per stage (00_source ... 08_sensitivity)
+for _d in ["00_source", "01_readiness", "02_features", "03_profiles", "04_validation", "05_outcomes",
+           "06_fairness", "07_playbook", "08_sensitivity"]:
+    (OUT / _d).mkdir(parents=True, exist_ok=True)
 SEED = 42                # fixed random seed so results can be reproduced (used later, for clustering)
 
 # raw = one row per person (19,140 rows). dd = the data dictionary: what each column means.
-raw = pd.read_csv(OUT / "meps_extract_2024.csv")
-dd = pd.read_csv(OUT / "meps_data_dictionary.csv")
+raw = pd.read_csv(OUT / "00_source" / "meps_extract_2024.csv")
+dd = pd.read_csv(OUT / "00_source" / "meps_data_dictionary.csv")
 print(raw.shape)  # (rows, columns)
 
 # %% [markdown]
@@ -145,7 +148,7 @@ waterfall = pd.DataFrame({
 })
 # .diff() = change from the row above. Negated = how many people dropped out at each step.
 waterfall["dropped"] = (-waterfall.people.diff()).fillna(0).astype(int)
-waterfall.round(1).to_csv(OUT / "readiness_waterfall.csv", index=False)  # save for the dashboard / appendix
+waterfall.round(1).to_csv(OUT / "01_readiness" / "readiness_waterfall.csv", index=False)  # save for the dashboard / appendix
 add("Denominator", "Analysis cohort size", f"{n2:,} people ({cohort.PERWT24F.sum() / 1e6:.1f}M US adults)",
     ">= 10,000 for stable clustering", ok(n2 >= 10000, False))
 waterfall.round(1)
@@ -165,7 +168,7 @@ for name, d in [("Zero weight (excluded)", zw), ("Weight > 0 (analysis cohort)",
     }
 # .T flips rows and columns so each group is a row. These are unweighted: the excluded people have no weight.
 zw_tbl = pd.DataFrame(cmp_rows).T.round(1)
-zw_tbl.to_csv(OUT / "readiness_zero_weight.csv")
+zw_tbl.to_csv(OUT / "01_readiness" / "readiness_zero_weight.csv")
 add("Denominator", "Zero-weight adults excluded", f"{len(zw):,} ({len(zw) / n1:.1%} of adults)", "<5% of adults",
     ok(len(zw) / n1 < 0.05), "They differ from cohort; a sensitivity test re-includes them later")
 zw_tbl
@@ -222,7 +225,7 @@ miss = miss[miss.pct_missing_code > 0]   # only show columns that actually have 
 rule = {"FOODST24": "Recode to missing; impute most common answer; 'refused' is most of it",
         "COGLIM31": "Recode to missing; impute most common answer"}
 miss["handling"] = [rule.get(c, "Recode to missing; impute median/mode (<5% missing)") for c in miss.column]
-miss.round(1).to_csv(OUT / "readiness_missing_codes.csv", index=False)
+miss.round(1).to_csv(OUT / "01_readiness" / "readiness_missing_codes.csv", index=False)
 worst = miss.iloc[0]   # first row = column with the most missing values
 add("Missingness", "Highest share of missing codes in any analysis column",
     f"{worst.column} {worst.pct_missing_code:.1f}%", "<=5% per column", ok(worst.pct_missing_code <= 5),
@@ -264,7 +267,7 @@ out_tbl = pd.DataFrame({
     # Unweighted count of real people in the sample: this is what limits how precise subgroup results are.
     "events_in_sample": [cohort.any_er.sum(), cohort.any_ip.sum(), cohort.high_cost.sum(), (cohort.TOTEXP24 == 0).sum()],
 }).round(1)
-out_tbl.to_csv(OUT / "readiness_outcomes.csv", index=False)
+out_tbl.to_csv(OUT / "01_readiness" / "readiness_outcomes.csv", index=False)
 add("Outcome", "Outcome columns missing", int(cohort[["TOTEXP24", "ERTOT24", "IPDIS24"]].isna().sum().sum()), "= 0",
     ok(cohort[["TOTEXP24", "ERTOT24", "IPDIS24"]].isna().sum().sum() == 0, False))
 # We need enough "events" to compare groups. 500 inpatient stays across the cohort is our minimum.
@@ -297,7 +300,7 @@ add("Leakage", "Outcome columns used as clustering inputs", "none (by design)", 
 # 1.0 = they rise together perfectly, 0 = unrelated. At 0.5 or above we call it "circular".
 circ = pd.DataFrame({"spearman_vs_total_spend": {c: cohort[c].corr(cohort.TOTEXP24, method="spearman") for c in cnt_cols}}).round(2)
 circ["volume_would_be_circular"] = np.where(circ.spearman_vs_total_spend.abs() >= 0.5, "YES", "no")
-circ.to_csv(OUT / "readiness_circularity.csv")
+circ.to_csv(OUT / "01_readiness" / "readiness_circularity.csv")
 n_circ = (circ.volume_would_be_circular == "YES").sum()
 add("Leakage", "Utilization counts strongly tied to spend (|rho|>=0.5)", f"{n_circ} of {len(cnt_cols)}", "note only",
     "FLAG" if n_circ else "PASS", "Reason to cluster on care mix (shares), not volume. Re-screen after features are built")
@@ -334,7 +337,7 @@ for dim, col in fair_dims.items():
                         er_events=int(g.any_er.sum()), ip_events=int(g.any_ip.sum()),
                         pct_any_missing_code=g.any_missing_code.mean() * 100))
 rep = pd.DataFrame(rep)
-rep.round(1).to_csv(OUT / "readiness_representation.csv", index=False)
+rep.round(1).to_csv(OUT / "01_readiness" / "readiness_representation.csv", index=False)
 # Groups too small to compare reliably: under 300 people or under 30 inpatient stays.
 small = rep[(rep.people < 300) | (rep.ip_events < 30)]
 add("Bias", "Groups with <300 people or <30 inpatient events", ", ".join(small.group) or "none", "none",
@@ -352,7 +355,7 @@ rep.round(1)
 # %%
 # Turn the scoreboard into a table and save it.
 gate = pd.DataFrame(checks)
-gate.to_csv(OUT / "readiness_gate.csv", index=False)
+gate.to_csv(OUT / "01_readiness" / "readiness_gate.csv", index=False)
 gate
 
 # %%
@@ -402,7 +405,7 @@ for col in to_clean:
     feat["any_imputed"] |= bad.astype(int)          # remember who had something filled in
     imputation_log.append(dict(column=col, people_filled=int(bad.sum()), pct_filled=bad.mean() * 100, filled_with=fill))
 imputation_log = pd.DataFrame(imputation_log).round(2)
-imputation_log.to_csv(OUT / "features_imputation_log.csv", index=False)
+imputation_log.to_csv(OUT / "02_features" / "features_imputation_log.csv", index=False)
 assert (feat[to_clean] >= 0).all().all()            # safety check: no negative codes remain
 print(f"{feat.any_imputed.sum():,} people ({feat.any_imputed.mean():.1%}) had at least one value filled in")
 imputation_log
@@ -472,13 +475,13 @@ summary = pd.DataFrame({
 })
 summary["weighted_mean"] = [wmean(feat[c], w) for c in summary.feature]
 summary["unweighted_people_with_1_or_above_0"] = [int((feat[c] > 0).sum()) for c in summary.feature]
-summary.round(3).to_csv(OUT / "features_summary.csv", index=False)
+summary.round(3).to_csv(OUT / "02_features" / "features_summary.csv", index=False)
 pattern_tbl = (feat.groupby("care_pattern")
                .apply(lambda g: pd.Series({"people": len(g), "pct_of_adults": g.PERWT24F.sum() / w.sum() * 100,
                                            "mean_chronic": wmean(g.n_chronic, g.PERWT24F),
                                            "mean_spend_usd": wmean(g.TOTEXP24, g.PERWT24F)}))
                .round(1))
-pattern_tbl.to_csv(OUT / "features_care_pattern.csv")
+pattern_tbl.to_csv(OUT / "02_features" / "features_care_pattern.csv")
 print(f"Sick but disengaged: {wmean(feat.sick_disengaged, w):.1%} of adults ({feat.sick_disengaged.sum()} people)")
 print(f"  of whom with an access barrier (priority): {wmean(feat.priority_disengaged, w):.1%} ({feat.priority_disengaged.sum()} people)")
 display(summary.round(3)) if "display" in dir() else print(summary.round(3))
@@ -508,7 +511,7 @@ circ2["verdict"] = np.where(circ2.type != "Care mix", "expected (clinical link)"
 for c, why in KNOWN_EXCEPTIONS.items():   # relabel accepted exceptions so they are visible, not hidden
     if circ2.loc[c, "verdict"] == "CIRCULAR RISK":
         circ2.loc[c, "verdict"] = "KNOWN EXCEPTION: " + why
-circ2.to_csv(OUT / "features_circularity.csv")
+circ2.to_csv(OUT / "02_features" / "features_circularity.csv")
 circ_risk = (circ2.verdict == "CIRCULAR RISK").sum()
 print("Care-mix features at circular risk (unexplained):", int(circ_risk))
 assert circ_risk == 0, "a clustering input is circular with cost and is not a documented exception"
@@ -523,8 +526,8 @@ circ2
 export_cols = (["DUPERSID", "PERWT24F", "VARSTR", "VARPSU", "AGELAST"] + CLUSTER_FEATURES + ["care_pattern"]
                + ["any_rx", "high_need", "sick_disengaged", "access_barrier", "priority_disengaged", "any_imputed"]
                + AUDIT_ONLY + ["REGION24"] + OUTCOME_COLS)
-feat[export_cols].to_csv(OUT / "features_person_level.csv", index=False)
-print(f"Exported {len(feat):,} adults x {len(export_cols)} columns -> outputs/features_person_level.csv")
+feat[export_cols].to_csv(OUT / "02_features" / "features_person_level.csv", index=False)
+print(f"Exported {len(feat):,} adults x {len(export_cols)} columns -> outputs/02_features/features_person_level.csv")
 
 # %% [markdown]
 # ## 4. Clustering and validation
@@ -602,7 +605,7 @@ for k in range(2, 9):
                        share_resamples_ari_ge_0_9=np.mean(np.array(stab) >= 0.9)))
 k_tbl = pd.DataFrame(k_rows).round(3)
 k_tbl["meets_rule"] = (k_tbl.stability_mean >= 0.85) & (k_tbl.smallest_profile_pct >= 5)
-k_tbl.to_csv(OUT / "cluster_k_selection.csv", index=False)
+k_tbl.to_csv(OUT / "04_validation" / "cluster_k_selection.csv", index=False)
 K = 4
 print("k values passing the stability and size screen:", k_tbl[k_tbl.meets_rule].k.tolist(), "| chosen k (judgment, see above):", K)
 k_tbl
@@ -650,7 +653,7 @@ for name in PROFILE_ORDER:
         r[c] = wmean(g[c], g.PERWT24F)
     rows.append(r)
 profile_desc = pd.DataFrame(rows)
-profile_desc.round(3).to_csv(OUT / "profiles_description.csv", index=False)
+profile_desc.round(3).to_csv(OUT / "03_profiles" / "profiles_description.csv", index=False)
 profile_desc.round(2).set_index("profile").drop(columns="profile_id")
 
 # %% [markdown]
@@ -689,7 +692,7 @@ val["agreement_complete_cases_ari"] = adjusted_rand_score(lab, km_c.predict(X))
 val["n_complete_cases"] = int(complete.sum())
 
 validation = pd.DataFrame({"metric": list(val), "value": [round(float(v), 3) for v in val.values()]})
-validation.to_csv(OUT / "cluster_validation.csv", index=False)
+validation.to_csv(OUT / "04_validation" / "cluster_validation.csv", index=False)
 validation
 
 # %% [markdown]
@@ -719,7 +722,7 @@ ps_tbl = pd.DataFrame({
     "worst_overlap": [np.min(ps[c]) for c in range(K)],
     "share_resamples_overlap_ge_0_75": [np.mean(np.array(ps[c]) >= 0.75) for c in range(K)],
 }).set_index("profile").reindex(PROFILE_ORDER).round(3)
-ps_tbl.to_csv(OUT / "cluster_profile_stability.csv")
+ps_tbl.to_csv(OUT / "04_validation" / "cluster_profile_stability.csv")
 ps_tbl
 
 # %% [markdown]
@@ -729,7 +732,7 @@ ps_tbl
 # %%
 imp_mix = (pd.crosstab(feat.profile, feat.any_imputed, normalize="columns") * 100).round(1)
 imp_mix.columns = ["pct_of_people_with_no_imputation", "pct_of_people_with_imputation"]
-imp_mix.reindex(PROFILE_ORDER).to_csv(OUT / "cluster_imputation_check.csv")
+imp_mix.reindex(PROFILE_ORDER).to_csv(OUT / "04_validation" / "cluster_imputation_check.csv")
 imp_mix.reindex(PROFILE_ORDER)
 
 # %% [markdown]
@@ -749,7 +752,7 @@ feat["cluster_k5"] = km5.labels_
 k5 = feat.groupby("cluster_k5").agg(people=("DUPERSID", "size"), chronic=("n_chronic", "mean"),
                                     no_contact=("no_contact", "mean"), food_stamps=("food_stamps", "mean"),
                                     low_educ=("low_educ", "mean"), any_er=("any_er", "mean")).round(2)
-k5.to_csv(OUT / "cluster_k5_sensitivity.csv")
+k5.to_csv(OUT / "04_validation" / "cluster_k5_sensitivity.csv")
 split = (pd.crosstab(feat.profile, feat.cluster_k5, normalize="index") * 100).round(1).reindex(PROFILE_ORDER)
 print("Five-profile groups (unweighted means):")
 print(k5.to_string())
@@ -762,8 +765,8 @@ split
 
 # %%
 scored = feat[export_cols + ["profile_id", "profile"]]
-scored.to_csv(OUT / "scored_person_level.csv", index=False)
-print(f"Exported {len(scored):,} adults -> outputs/scored_person_level.csv")
+scored.to_csv(OUT / "03_profiles" / "scored_person_level.csv", index=False)
+print(f"Exported {len(scored):,} adults -> outputs/03_profiles/scored_person_level.csv")
 
 # %% [markdown]
 # ### 4g. A two-dimensional picture for the dashboard
@@ -784,10 +787,10 @@ if load.loc["no_contact", "pc1"] < 0:
 if load.loc["poor_phys", "pc2"] < 0:
     Z[:, 1], load["pc2"] = -Z[:, 1], -load["pc2"]
 pd.DataFrame({"pc1": Z[:, 0], "pc2": Z[:, 1], "profile": feat.profile.values, "weight": feat.PERWT24F.values}
-             ).round(4).to_csv(OUT / "profiles_pca_coords.csv", index=False)
-load.round(3).rename_axis("input").to_csv(OUT / "profiles_pca_loadings.csv")
+             ).round(4).to_csv(OUT / "03_profiles" / "profiles_pca_coords.csv", index=False)
+load.round(3).rename_axis("input").to_csv(OUT / "03_profiles" / "profiles_pca_loadings.csv")
 pd.DataFrame({"component": ["pc1", "pc2"], "variance_explained": pca.explained_variance_ratio_}).round(4).to_csv(
-    OUT / "profiles_pca_variance.csv", index=False)
+    OUT / "03_profiles" / "profiles_pca_variance.csv", index=False)
 print("Variance explained by the two axes:", pca.explained_variance_ratio_.round(3), "total", pca.explained_variance_ratio_.sum().round(3))
 load.round(2)
 
@@ -872,7 +875,7 @@ outcomes_long = pd.DataFrame(out_rows)
 # groups, so cut the interval at those limits.
 is_pct = outcomes_long.unit == "%"
 outcomes_long.loc[is_pct, ["ci_low", "ci_high"]] = outcomes_long.loc[is_pct, ["ci_low", "ci_high"]].clip(0, 100)
-outcomes_long.round(2).to_csv(OUT / "outcomes_by_profile.csv", index=False)
+outcomes_long.round(2).to_csv(OUT / "05_outcomes" / "outcomes_by_profile.csv", index=False)
 
 # Checks: shares must add up to 100%
 chk = outcomes_long[outcomes_long.profile != "All adults"].groupby("metric").estimate.sum()
@@ -901,7 +904,7 @@ spend_view = pd.DataFrame({"pct_of_adults": ob.pct_of_adults, "share_of_total_sp
 spend_view["spend_to_population_ratio"] = spend_view.share_of_total_spend_pct / spend_view.pct_of_adults
 # Lift: how many times more high-cost adults per head than the average adult (1.0 = no better than random)
 spend_view["high_cost_lift"] = spend_view.share_of_high_cost_adults_pct / spend_view.pct_of_adults
-spend_view.round(2).to_csv(OUT / "spend_concentration.csv")
+spend_view.round(2).to_csv(OUT / "05_outcomes" / "spend_concentration.csv")
 spend_view.round(2)
 
 # %% [markdown]
@@ -909,6 +912,11 @@ spend_view.round(2)
 # High need (2+ chronic conditions, or any limitation, or fair/poor physical health) and no contact with
 # care all year. The priority subset also faces an access barrier (uninsured or delayed care for cost).
 # This is a small group, so its intervals are wide.
+#
+# **What the words mean.** *Sick* comes from survey answers (conditions a doctor has told the person about,
+# limitations, self-rated health), so it is a broad definition. *No contact* means zero office, outpatient, ER or
+# hospital visits during 2024; it does not mean "came once and did not return". Prescription fills do not count as
+# contact, so some of these adults still fill prescriptions. The comparison group is sick adults who did have contact.
 
 # %%
 q4_rows = []
@@ -917,15 +925,30 @@ for label, I in [("Sick but disengaged", sd), ("Priority (plus access barrier)",
     est, lo, hi = ratio_ci(I, np.ones(len(feat)))
     q4_rows.append(dict(group=label, measure="pct_of_adults", estimate=est * 100, ci_low=lo * 100, ci_high=hi * 100,
                         people_in_sample=int(I.sum()), us_adults_millions=(feat.PERWT24F.values * I).sum() / 1e6))
-# Who are they? Share with each characteristic, within the sick-but-disengaged group
-for lab_, col in [("uninsured", (feat.INSCOV24 == 3)), ("delayed care for cost", (feat.delay_care_cost == 1)),
-                  ("fair/poor physical health", (feat.poor_phys == 1)), ("2+ chronic conditions", (feat.n_chronic >= 2)),
-                  ("any prescription fill", (feat.any_rx == 1)), ("income below low-income band", feat.POVCAT24.isin([1, 2, 3]))]:
-    est, lo, hi = ratio_ci(col.values.astype(float) * sd, sd)
-    q4_rows.append(dict(group="Sick but disengaged", measure=f"pct_{lab_}", estimate=est * 100, ci_low=lo * 100, ci_high=hi * 100,
-                        people_in_sample=int(sd.sum()), us_adults_millions=np.nan))
+# Context for the dashboard chart: how many adults count as "sick" at all (high need), and the comparison group,
+# sick adults who DID have contact with care. Without a comparison, "34% fill a prescription" has no meaning.
+hn_ind = feat.high_need.values.astype(float)
+hc_ind = hn_ind * (1 - sd)                  # high need WITH at least one contact
+for label, I in [("High need (any contact)", hn_ind), ("High need, with contact", hc_ind)]:
+    est, lo, hi = ratio_ci(I, np.ones(len(feat)))
+    q4_rows.append(dict(group=label, measure="pct_of_adults", estimate=est * 100, ci_low=lo * 100, ci_high=hi * 100,
+                        people_in_sample=int(I.sum()), us_adults_millions=(feat.PERWT24F.values * I).sum() / 1e6))
+# Who are they? Share with each characteristic, within the sick-but-disengaged group and within the comparison group
+q4_traits = [("uninsured", (feat.INSCOV24 == 3)), ("delayed care for cost", (feat.delay_care_cost == 1)),
+             ("fair/poor physical health", (feat.poor_phys == 1)), ("2+ chronic conditions", (feat.n_chronic >= 2)),
+             ("any prescription fill", (feat.any_rx == 1)), ("income below low-income band", feat.POVCAT24.isin([1, 2, 3]))]
+for grp, I in [("Sick but disengaged", sd), ("High need, with contact", hc_ind)]:
+    for lab_, col in q4_traits:
+        est, lo, hi = ratio_ci(col.values.astype(float) * I, I)
+        q4_rows.append(dict(group=grp, measure=f"pct_{lab_}", estimate=est * 100, ci_low=lo * 100, ci_high=hi * 100,
+                            people_in_sample=int(I.sum()), us_adults_millions=np.nan))
+# Which profile are the sick-but-disengaged in? (They are defined by "no contact", so almost all sit in the No-contact profile.)
+in_nc = feat.profile.eq("No contact, mostly low need").values.astype(float)
+est, lo, hi = ratio_ci(in_nc * sd, sd)
+q4_rows.append(dict(group="Sick but disengaged", measure="pct_in_no_contact_profile", estimate=est * 100, ci_low=lo * 100,
+                    ci_high=hi * 100, people_in_sample=int(sd.sum()), us_adults_millions=np.nan))
 q4 = pd.DataFrame(q4_rows)
-q4.round(2).to_csv(OUT / "q4_sick_disengaged.csv", index=False)
+q4.round(2).to_csv(OUT / "05_outcomes" / "q4_sick_disengaged.csv", index=False)
 q4.round(2)
 
 # %% [markdown]
@@ -998,7 +1021,7 @@ for dim, label, g in audit_groups:
         mix_rows.append(dict(dimension=dim, group=label, people=n_people, profile=n, pct_of_group=est, ci_low=lo, ci_high=hi,
                              overall_pct=overall[n], gap_pp=gap, flag=flag))
 fair_mix = pd.DataFrame(mix_rows)
-fair_mix.round(2).to_csv(OUT / "fairness_profile_mix.csv", index=False)
+fair_mix.round(2).to_csv(OUT / "06_fairness" / "fairness_profile_mix.csv", index=False)
 print(f"Profile-mix comparisons: {len(fair_mix)}; flagged: {(fair_mix.flag.isin(['over-represented','under-represented'])).sum()}")
 fair_mix[fair_mix.flag.isin(["over-represented", "under-represented"])].round(1)[
     ["dimension", "group", "profile", "pct_of_group", "overall_pct", "gap_pp", "flag"]]
@@ -1027,7 +1050,7 @@ for dim, label, g in audit_groups:
                                group_value=r1 * scale, rest_of_profile=r2 * scale, difference=d * scale,
                                ci_low=lo * scale, ci_high=hi * scale, flag=flag))
 fair_within = pd.DataFrame(within)
-fair_within.round(2).to_csv(OUT / "fairness_within_profile.csv", index=False)
+fair_within.round(2).to_csv(OUT / "06_fairness" / "fairness_within_profile.csv", index=False)
 n_tests = int((fair_within.flag != "too thin").sum())
 n_flag = int(fair_within.flag.isin(["higher", "lower"]).sum())
 print(f"Within-profile comparisons judged: {n_tests}; flagged: {n_flag}; expected by chance alone at 99%: about {0.01 * n_tests:.0f}")
@@ -1050,7 +1073,7 @@ for dim, label, g in audit_groups:
     unmet.append(dict(dimension=dim, group=label, high_need_people=n_cell, pct_no_contact=r1 * 100,
                       rest_of_high_need_pct=r2 * 100, difference_pp=d * 100, ci_low=lo * 100, ci_high=hi * 100, flag=flag))
 fair_unmet = pd.DataFrame(unmet)
-fair_unmet.round(2).to_csv(OUT / "fairness_unmet_need.csv", index=False)
+fair_unmet.round(2).to_csv(OUT / "06_fairness" / "fairness_unmet_need.csv", index=False)
 fair_unmet.round(1)
 
 # %% [markdown]
@@ -1110,7 +1133,7 @@ def or_table(model, label):
 
 or_all = pd.concat([or_table(m_unadj, "Race only (unadjusted)"), or_table(m_adj, "Adjusted: race + age + insurance + income + sex")])
 or_all.index.name = "term"
-or_all.round(3).to_csv(OUT / "fairness_adjusted_unmet_need.csv")
+or_all.round(3).to_csv(OUT / "06_fairness" / "fairness_adjusted_unmet_need.csv")
 
 # Same thing in percentages: share with no contact for each race group if every high-need adult had the SAME
 # age, insurance, income and sex mix (the average mix of all high-need adults). This is "standardisation".
@@ -1123,7 +1146,7 @@ for lvl in LABELS["RACETHX"].values():
     std.append(dict(race=lvl, high_need_people=len(g), observed_pct_no_contact=np.average(g.no_contact, weights=g.PERWT24F) * 100,
                     adjusted_pct_no_contact=p_adj * 100))
 std = pd.DataFrame(std)
-std.round(1).to_csv(OUT / "fairness_adjusted_race_standardised.csv", index=False)
+std.round(1).to_csv(OUT / "06_fairness" / "fairness_adjusted_race_standardised.csv", index=False)
 print("Odds ratios for the race terms, unadjusted vs adjusted (99% intervals):")
 race_terms = or_all[or_all.index.str.startswith("race_lbl")]
 race_terms.round(2)
@@ -1169,7 +1192,7 @@ for t in race_cols:
                          reported_ci_low=adj_race.loc[name, "ci_low"], reported_ci_high=adj_race.loc[name, "ci_high"],
                          same_conclusion=((lo > 1) or (hi < 1)) == ((adj_race.loc[name, "ci_low"] > 1) or (adj_race.loc[name, "ci_high"] < 1))))
 boot_chk = pd.DataFrame(chk_rows).round(2)
-boot_chk.to_csv(OUT / "fairness_adjusted_bootstrap_check.csv", index=False)
+boot_chk.to_csv(OUT / "06_fairness" / "fairness_adjusted_bootstrap_check.csv", index=False)
 print(f"{len(boot)} bootstrap fits; all conclusions agree: {bool(boot_chk.same_conclusion.all())}")
 boot_chk
 
@@ -1232,7 +1255,7 @@ for dim_, label_, g_ in audit_groups:
                               "below" if (h < ov and ov - e >= GAP_PP) else "")
     rows.append(row)
 unmet_adj = pd.DataFrame(rows)
-unmet_adj.round(2).to_csv(OUT / "fairness_unmet_observed_vs_adjusted.csv", index=False)
+unmet_adj.round(2).to_csv(OUT / "06_fairness" / "fairness_unmet_observed_vs_adjusted.csv", index=False)
 
 # Cross-check: for race this must match the standardised table from 6d
 chk_ = unmet_adj[unmet_adj.dimension == "Race/ethnicity"].set_index("group").adjusted_pct
@@ -1272,6 +1295,7 @@ def prof_share(mask, prof):
 
 R, NC, HN, SR = PROFILE_ORDER
 sd_in_nc = prof_share(feat.sick_disengaged.values == 1, NC)
+hn_in_nc_pct = ratio_ci((feat.high_need.values == 1).astype(float) * prof_ind[NC], prof_ind[NC])[0] * 100   # plain-text figure for the playbook
 sd_all, sd_lo, sd_hi = ratio_ci(feat.sick_disengaged.values.astype(float), np.ones(len(feat)))
 unins_row = fair_unmet[(fair_unmet.dimension == "Insurance") & (fair_unmet.group == "Uninsured")].iloc[0]
 black_or = or_all[(or_all.model.str.startswith("Adjusted")) & (or_all.index == "race_lbl: Black non-Hispanic")].iloc[0]
@@ -1281,6 +1305,11 @@ hc_share_highneed = show("share_of_high_cost_adults_pct", HN)
 
 playbook = pd.DataFrame([
     dict(profile=R, share_of_adults=show("pct_of_adults", R),
+         who_they_are=f"Adults who use regular care (office visits, prescriptions) and are mostly stable. {ob('pct_any_er', R)[0]:.0f}% had an ER visit.",
+         action="Keep care as it is; no new program for the whole group. Build an early-warning list that flags people whose health is "
+                "getting worse (a recent ER visit or a new chronic condition), so a care team can step in before they become high-cost.",
+         starting_point=f"{ob('share_of_high_cost_adults_pct', R)[0]:.0f}% of the costliest adults are in this group. A program aimed only at "
+                        f"the high-need group would reach just {ob('share_of_high_cost_adults_pct', HN)[0]:.0f}% of them.",
          who_acts="Analytics and care management; market access for program targeting",
          what_changes="No blanket program. Add a within-profile rising-risk watch (for example a recent ER visit or a new "
                       "chronic condition) so the high-cost adults who sit in this large group are reached early.",
@@ -1291,6 +1320,12 @@ playbook = pd.DataFrame([
          test_design="Staggered rollout of the watch list across sites; compare ER use and spending with sites not yet started",
          caution="Cross-sectional data cannot tell who will become high-cost next year. A trajectory model is needed (exercise B1)."),
     dict(profile=NC, share_of_adults=show("pct_of_adults", NC),
+         who_they_are=f"Adults with no office, outpatient, ER or hospital visit all year. Mostly younger and healthy; {hn_in_nc_pct:.0f}% report several chronic conditions, a limitation or fair/poor health.",
+         action=f"Do not contact everyone: only about {hn_in_nc_pct:.0f}% of this group are sick. Find the sick ones "
+                f"(about {(feat.PERWT24F * feat.sick_disengaged).sum() / 1e6:.0f} million adults) and invite them to book a visit. "
+                f"Help the uninsured enrol in coverage first.",
+         starting_point=f"{sd_all * 100:.1f}% of all adults are sick with no care contact. "
+                        f"{unins_row.pct_no_contact:.0f}% of uninsured high-need adults had none, against {unins_row.rest_of_high_need_pct:.0f}% of the others.",
          who_acts="Operations (outreach), clinical (triage), market access (enrollment help)",
          what_changes=f"Do not treat the whole profile: {sd_in_nc} are high need. Reach out only to the sick-but-disengaged subset. "
                       f"For uninsured adults, start with enrollment navigation.",
@@ -1302,6 +1337,12 @@ playbook = pd.DataFrame([
          test_design="Randomise eligible sick-but-disengaged adults to outreach or usual care; primary outcome is a contact within 90 days",
          caution="'No contact' is a proxy for unmet need, not a measure of it. This profile's low cost is true by definition."),
     dict(profile=HN, share_of_adults=show("pct_of_adults", HN),
+         who_they_are=f"Adults with the most health problems, who often need the ER or hospital. {ob('pct_any_er', HN)[0]:.0f}% had an ER visit; "
+                      f"they account for {ob('share_of_total_spend_pct', HN)[0]:.0f}% of all spending.",
+         action="Assign care managers. Follow up after every hospital stay, review medicines, screen for depression and anxiety, "
+                "and coordinate specialist visits.",
+         starting_point=f"{ob('pct_any_er', HN)[0]:.0f}% had an ER visit and {ob('pct_any_inpatient', HN)[0]:.0f}% a hospital stay. "
+                        f"Average spending is ${ob('mean_spend_usd', HN)[0]:,.0f} a year.",
          who_acts="Clinical (care management, pharmacy), operations (discharge follow-up), behavioral health",
          what_changes=f"Intensive care management: follow-up after hospital stays, medication review "
                       f"({ob('mean_rx_fills', HN)[0]:.0f} prescription fills a year on average), mental health screening "
@@ -1313,6 +1354,12 @@ playbook = pd.DataFrame([
          test_design="Waitlist-control pilot: enrol half now and half later, then compare",
          caution="People chosen for being high-cost tend to cost less the next year anyway (regression to the mean), so a control group is essential."),
     dict(profile=SR, share_of_adults=show("pct_of_adults", SR),
+         who_they_are=f"Adults facing cost and social barriers (low education, delayed care because of cost, public insurance) who use the ER more. "
+                      f"{ob('pct_any_er', SR)[0]:.0f}% had an ER visit.",
+         action="Ask about food, transport and cost problems and connect people to help. Offer a nurse phone line and urgent-care "
+                "clinics as an alternative to the ER. Treat this as a pilot, because this profile is the least stable.",
+         starting_point=f"{ob('pct_any_er', SR)[0]:.0f}% had an ER visit, against {ob('pct_any_er', R)[0]:.0f}% of routine users. "
+                        f"{prof_share(feat.delay_care_cost.values == 1, SR).split(' (')[0]} delayed care because of cost.",
          who_acts="Operations with community partners; market access (public programs); clinical (nurse line)",
          what_changes="Screen for social needs and connect people to food, transport and cost help; offer a nurse line and urgent-care "
                       "alternatives to the ER.",
@@ -1325,6 +1372,11 @@ playbook = pd.DataFrame([
          caution="This profile is separated mainly by low education. Its higher ER use is an association, and its spending is not clearly "
                  "different from routine users."),
     dict(profile="All profiles (equity safeguard)", share_of_adults="100%",
+         who_they_are="All adults, looked at by insurance, race and ethnicity, income, sex and age.",
+         action="Every quarter, check whether some groups (for example uninsured, Hispanic, Black or low-income adults) are going without care. "
+                "Pair this with help to enrol in insurance.",
+         starting_point=f"Uninsured high-need adults are {unins_row.difference_pp:.0f} points more likely to have had no care contact "
+                        f"(99% interval {unins_row.ci_low:.0f} to {unins_row.ci_high:.0f}).",
          who_acts="Analytics, compliance and clinical leadership",
          what_changes="Track unmet need each quarter by insurance, race and ethnicity, income, sex and age, using the same flag rule. "
                       "Pair with insurance enrollment support.",
@@ -1337,7 +1389,7 @@ playbook = pd.DataFrame([
 ])
 playbook.insert(1, "profile_id", [1, 2, 3, 4, 0])
 playbook["target"] = "To be set with the clinical and operations owners"
-playbook.to_csv(OUT / "playbook.csv", index=False)
+playbook.to_csv(OUT / "07_playbook" / "playbook.csv", index=False)
 playbook[["profile", "who_acts", "when", "kpi", "baseline"]]
 
 # %% [markdown]
@@ -1399,7 +1451,7 @@ assert len(set(new_names.values())) == K, "re-clustering produced a different pr
 zw_place = lab_all.loc[zw_feat.index].map(new_names).value_counts(normalize=True).reindex(PROFILE_ORDER).fillna(0) * 100
 main_place = feat.profile.value_counts(normalize=True).reindex(PROFILE_ORDER) * 100
 zw_tbl2 = pd.DataFrame({"main_cohort_pct_unweighted": main_place, "zero_weight_adults_pct": zw_place}).round(1)
-zw_tbl2.to_csv(OUT / "sensitivity_zero_weight.csv")
+zw_tbl2.to_csv(OUT / "08_sensitivity" / "sensitivity_zero_weight.csv")
 print(f"Agreement of main-cohort assignments after re-including zero-weight adults (ARI): {ari_zw:.3f}")
 zw_tbl2
 
@@ -1428,7 +1480,7 @@ for name, M in variants.items():
                      smallest_profile_pct=np.bincount(base_lab).min() / len(base_lab) * 100,
                      agreement_with_chosen_ari=adjusted_rand_score(base_lab, feat.cluster_raw.values)))
 scal = pd.DataFrame(rows).round(3)
-scal.to_csv(OUT / "sensitivity_scaling.csv", index=False)
+scal.to_csv(OUT / "08_sensitivity" / "sensitivity_scaling.csv", index=False)
 scal
 
 # %% [markdown]
@@ -1448,7 +1500,7 @@ for name, m in defs.items():
     rows.append(dict(definition=name, pct_of_adults=e * 100, ci_low=lo * 100, ci_high=hi * 100,
                      people_in_sample=int(a.sum()), us_adults_millions=(feat.PERWT24F.values * a).sum() / 1e6))
 q4_sens = pd.DataFrame(rows).round(2)
-q4_sens.to_csv(OUT / "sensitivity_q4_definition.csv", index=False)
+q4_sens.to_csv(OUT / "08_sensitivity" / "sensitivity_q4_definition.csv", index=False)
 q4_sens
 
 # %% [markdown]
@@ -1465,5 +1517,5 @@ for top_pct in (5, 10, 20):
         rows.append(dict(high_cost_definition=f"Top {top_pct}% (spend >= ${thr:,.0f})", profile=n,
                          share_of_high_cost_adults_pct=e * 100, ci_low=max(lo, 0) * 100, ci_high=min(hi, 1) * 100))
 hc_sens = pd.DataFrame(rows).round(1)
-hc_sens.to_csv(OUT / "sensitivity_high_cost_threshold.csv", index=False)
+hc_sens.to_csv(OUT / "08_sensitivity" / "sensitivity_high_cost_threshold.csv", index=False)
 hc_sens.pivot(index="profile", columns="high_cost_definition", values="share_of_high_cost_adults_pct").reindex(PROFILE_ORDER)

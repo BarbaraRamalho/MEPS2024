@@ -3,7 +3,7 @@
 Source: AHRQ, Medical Expenditure Panel Survey (MEPS), 2024 Full Year Consolidated Data File
 (file h256). https://meps.ahrq.gov/data_stats/download_data_files.jsp
 
-Outputs (in outputs/):
+Outputs (in outputs/00_source/):
   meps_variable_catalogue.csv  every column in the file, with official label and observed codes
   meps_extract_2024.csv        PROVISIONAL short list of columns, RAW codes (no recoding yet)
   meps_data_dictionary.csv     plain-English meaning, group, and role for each extract column
@@ -22,8 +22,8 @@ import pandas as pd  # tables ("DataFrames"): like Excel sheets you can program
 # __file__ is this script. parents[1] goes up one folder, to the project root.
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "data" / "raw" / "meps2024" / "h256.dta"  # the official file from AHRQ (never edited)
-OUT = ROOT / "outputs"
-OUT.mkdir(exist_ok=True)  # create the outputs folder if it does not exist yet
+OUT = ROOT / "outputs" / "00_source"
+OUT.mkdir(parents=True, exist_ok=True)  # create the outputs/00_source folder if it does not exist yet
 
 # Missing-value codes used by MEPS (negative numbers, NOT blanks)
 # This dictionary is only printed at the end as a reminder. Recoding happens later, in the notebook.
@@ -105,19 +105,19 @@ for c in df.columns:
                      # share of people with a negative value (a missing-value code), numeric columns only
                      pct_negative_code=round((s < 0).mean() * 100, 1) if pd.api.types.is_numeric_dtype(s) else None,
                      observed_codes_if_few=codes))
-pd.DataFrame(rows).to_csv(OUT / "meps_variable_catalogue.csv", index=False)
+pd.DataFrame(rows).to_csv(OUT / "00_source" / "meps_variable_catalogue.csv", index=False)
 
 # --- Output 2 and 3: our short extract and its dictionary -----------------------------------------
 # Safety check: stop with a clear message if a column we listed is not in the file (for example a typo).
 missing = [c for c, *_ in EXTRACT if c not in df.columns]
 assert not missing, f"Columns not in file: {missing}"
 cols = [c for c, *_ in EXTRACT]            # just the column names, in our order
-df[cols].to_csv(OUT / "meps_extract_2024.csv", index=False)  # the small CSV (39 columns, raw codes)
+df[cols].to_csv(OUT / "00_source" / "meps_extract_2024.csv", index=False)  # the small CSV (39 columns, raw codes)
 # The dictionary: our plain-English notes, plus the official description and observed values per column.
 dd = pd.DataFrame(EXTRACT, columns=["column", "group", "meaning", "role"])
 dd["official_label"] = dd.column.map(labels)
 dd["observed_codes_if_few"] = dd.column.map(
     {r["column"]: r["observed_codes_if_few"] for r in rows})   # look up each column in the catalogue above
-dd.to_csv(OUT / "meps_data_dictionary.csv", index=False)
+dd.to_csv(OUT / "00_source" / "meps_data_dictionary.csv", index=False)
 print("Wrote catalogue (", len(rows), "cols ), extract (", len(cols), "cols ), dictionary")
 print("MEPS missing-value codes:", MEPS_CODES)
