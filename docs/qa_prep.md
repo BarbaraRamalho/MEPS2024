@@ -2,6 +2,7 @@
 
 Where a number appears, the table it comes from is in a sub-folder of `outputs/` (file name in brackets). Decisions and reasons: `docs/decisions.md`.
 Say "I tested that" only for items marked tested. Items marked **not tested** are honest gaps.
+The dashboard shows the three decisions and their evidence. The validation numbers, the fairness results and the playbook table are not in it: they are in the tables named below (and on the deck's slides).
 
 ## 1. Sensitivity tests
 
@@ -14,7 +15,7 @@ Say "I tested that" only for items marked tested. Items marked **not tested** ar
 | Survey-weighted clustering instead of unweighted | Agreement 0.977 | Weighting barely matters for the profiles | `cluster_validation` |
 | Different method (Ward hierarchical) | Agreement 0.689 | Moderate. The structure is real but boundaries depend on method | `cluster_validation` |
 | Only people with no filled-in values | Agreement 0.764 | Moderate. Imputation matters somewhat | `cluster_validation` |
-| Five profiles instead of four | The food-stamp group splits off (7% of adults) and the low-education group shrinks | Social-risk group is not one clean thing | `cluster_k5_sensitivity` |
+| Five profiles instead of four | A food-stamp group (9% of people, all on food stamps) and a low-education group (6.5%, all under 12 years of education) appear | The social-risk group is not one clean thing | `cluster_k5_sensitivity` |
 | "Sick but disengaged" definition: broad / medium / strict | 4.2% (11.1M) / 2.9% (7.8M) / 2.6% (7.0M) of adults | Size depends on the definition. Always say which | `sensitivity_q4_definition` |
 | High-cost threshold: top 5% / 10% / 20% | Routine users hold 57% / 62% / 66% of high-cost adults; high-need profile 34% / 28% / 24% | Main message (most high-cost adults are not in the high-need profile) holds at every threshold | `sensitivity_high_cost_threshold` |
 
@@ -59,7 +60,7 @@ Today's gate result: 24 checks, 21 pass, 3 flag, 0 fail (`readiness_gate`). The 
   - a fairness flag appears or disappears.
 - **Retrain (re-fit) vs just re-score:** re-score new people against the saved centres when the checks pass. Re-fit when they fail, and re-check naming and the playbook.
 - **Governance:** an analytics owner for the code, a clinical owner who signs off the profile names and actions, a compliance reviewer for the fairness flags. Each release gets a version, the decision log, and a changed-since-last-time summary.
-- **Pilot design (for the playbook):** randomise eligible sick-but-disengaged adults to outreach or usual care. Illustrative sizing: to detect a rise in contact within 90 days from 20% to 30%, about 250 people per arm at 80% power. Replace the 20% with the real baseline from your data.
+- **Pilot design (for the playbook):** randomise eligible sick-but-disengaged adults to outreach or usual care. Illustrative sizing: to detect a rise in contact within 90 days from 20% to 30%, about 290 people per arm (two-sided 5% test, 80% power). Replace the 20% with the real baseline from your data.
 
 ## 5. Tough questions and answers
 
@@ -75,7 +76,8 @@ Today's gate result: 24 checks, 21 pass, 3 flag, 0 fail (`readiness_gate`). The 
 10. **"Why not children?"** Chronic-condition questions are asked of adults and their pathways differ.
 11. **"Why MEPS and not claims?"** Public, recent, real dollars, and it follows people who use no care, which claims cannot see. Its limits are one year and no readmissions.
 12. **"If the high-need profile is 27% of spending, why not just target it?"** It reaches only 28% of the highest-cost adults. 63% of them are in the routine users, because that group is large.
-13. **"What would you do with more time?"** Use the two-year MEPS panel to test whether profiles predict next-year cost, run the adjusted analysis on spending gaps, and test dropping each input in turn.
+13. **"Why does the dashboard have no fairness chart?"** It is built around the three decisions. The fairness results are on the risks slide (uninsured sick adults: 43% with no care contact against 8%, still 31% after adjusting) and in `outputs/06_fairness`.
+14. **"What would you do with more time?"** Use the two-year MEPS panel to test whether profiles predict next-year cost, run the adjusted analysis on spending gaps, and test dropping each input in turn.
 
 ## 6. Numbers to keep in your head
 

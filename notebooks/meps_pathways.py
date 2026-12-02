@@ -1197,7 +1197,7 @@ print(f"{len(boot)} bootstrap fits; all conclusions agree: {bool(boot_chk.same_c
 boot_chk
 
 # %% [markdown]
-# ### 6e. Observed vs adjusted unmet need for every group (feeds the dashboard's Q5 chart)
+# ### 6e. Observed vs adjusted unmet need for every group (for the fairness slide; not shown in the dashboard)
 # For each group (race, insurance, income, sex, age) we show two numbers for high-need adults:
 # - **Observed:** the share with no contact with care, as in the data.
 # - **Adjusted:** the share we would expect if every high-need adult had the same mix of the *other* factors
