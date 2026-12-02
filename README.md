@@ -10,7 +10,7 @@ One-page memory aid: `docs/story_spine.md`.
 3. `.venv/bin/python scripts/00_prepare_meps.py`   (writes the small extract and data dictionary)
 4. `.venv/bin/python notebooks/meps_pathways.py`   (gate, features, clustering, outcomes, fairness, playbook; writes all tables to `outputs/`, one sub-folder per stage)
 5. `.venv/bin/python scripts/01_dashboard_manifest.py`   (writes `outputs/dashboard_manifest.csv`: every table, and which ones feed the dashboard)
-6. `.venv/bin/streamlit run app/dashboard.py`      (dashboard, run from this folder so the colour theme loads; page 2 opens directly at http://localhost:8501/actions)
+6. `.venv/bin/streamlit run app/dashboard.py`      (one-page dashboard at http://localhost:8501; run from this folder so the colour theme loads)
 
 Raw data is not included. All tables the dashboard reads are in `outputs/`, grouped by stage:
 `00_source` (extract, data dictionary), `01_readiness` (data readiness gate), `02_features`, `03_profiles` (profiles, scored people, PCA),

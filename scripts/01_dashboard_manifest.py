@@ -13,25 +13,19 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "outputs"
-P1, P2 = "1. Who are our patients?", "2. Where do we act first?"
+PAGE = "Dashboard (one page)"
 
 # Where the dashboard uses each table (only tables the dashboard loads)
 USED = {
-    "profiles_description": (P1, "Q1 heat map 'What are they like?'"),
-    "profiles_pca_coords": (P1, "Q1 scatter, one dot per adult"),
-    "profiles_pca_loadings": (P1, "Q1 scatter, what the axes mean (help text)"),
-    "profiles_pca_variance": (P1, "Q1 scatter, share of variation shown (help text)"),
-    "outcomes_by_profile": (f"{P1}; {P2}", "Page 1 size bars; page 2 comparison table (cost per adult)"),
-    "spend_concentration": (f"{P1}; {P2}", "Page 1 stacked bars (adults, spending, costliest adults); page 2 comparison table"),
-    "readiness_waterfall": (P1, "Caption under the decision cards: people analysed, US adults represented"),
-    "readiness_gate": (f"{P1}; {P2}", "Top-10% share and threshold (page 1 caption); validation pop-up"),
-    "q4_sick_disengaged": (f"{P1}; {P2}", "Page 1 Decision B funnel; page 2 chart of who the disengaged are"),
-    "fairness_profile_mix": (P1, "Page 1 pilot chart: who is in the Social-risk profile"),
-    "playbook": (P2, "Page 2 plan table"),
-    "cluster_validation": (P2, "Validation and data readiness pop-up"),
-    "cluster_k_selection": (P2, "Validation pop-up, choosing the number of profiles"),
-    "cluster_profile_stability": (P2, "Validation pop-up, stability by profile"),
-    "cluster_imputation_check": (P2, "Validation pop-up, filled-in values by profile"),
+    "profiles_description": (PAGE, "Heat map 'What are they like?'"),
+    "profiles_pca_coords": (PAGE, "Scatter, one dot per adult"),
+    "profiles_pca_loadings": (PAGE, "Scatter, what the axes mean (help text)"),
+    "profiles_pca_variance": (PAGE, "Scatter, share of variation shown (help text)"),
+    "outcomes_by_profile": (PAGE, "Size bars; decision cards (cost per adult); Decision B funnel (size of the No-contact profile)"),
+    "spend_concentration": (PAGE, "Stacked bars (adults, spending, costliest adults); decision cards A and C"),
+    "readiness_waterfall": (PAGE, "Caption under the cards: people analysed, US adults represented"),
+    "readiness_gate": (PAGE, "Top-10% share and threshold (context line under the title bar)"),
+    "q4_sick_disengaged": (PAGE, "Decision B: card, funnel, and the chart of who the disengaged are"),
 }
 
 # What every table is (all files in outputs/)
