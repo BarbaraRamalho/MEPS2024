@@ -1305,6 +1305,7 @@ hc_share_highneed = show("share_of_high_cost_adults_pct", HN)
 
 playbook = pd.DataFrame([
     dict(profile=R, share_of_adults=show("pct_of_adults", R),
+         headline="Build an early-warning list: flag routine users whose health is getting worse (a recent ER visit or a new chronic condition).",
          who_they_are=f"Adults who use regular care (office visits, prescriptions) and are mostly stable. {ob('pct_any_er', R)[0]:.0f}% had an ER visit.",
          action="Keep care as it is; no new program for the whole group. Build an early-warning list that flags people whose health is "
                 "getting worse (a recent ER visit or a new chronic condition), so a care team can step in before they become high-cost.",
@@ -1320,6 +1321,7 @@ playbook = pd.DataFrame([
          test_design="Staggered rollout of the watch list across sites; compare ER use and spending with sites not yet started",
          caution="Cross-sectional data cannot tell who will become high-cost next year. A trajectory model is needed (exercise B1)."),
     dict(profile=NC, share_of_adults=show("pct_of_adults", NC),
+         headline=f"Find the sick adults with no care (about {(feat.PERWT24F * feat.sick_disengaged).sum() / 1e6:.0f} million) and invite them to book a visit. Help the uninsured enrol first.",
          who_they_are=f"Adults with no office, outpatient, ER or hospital visit all year. Mostly younger and healthy; {hn_in_nc_pct:.0f}% report several chronic conditions, a limitation or fair/poor health.",
          action=f"Do not contact everyone: only about {hn_in_nc_pct:.0f}% of this group are sick. Find the sick ones "
                 f"(about {(feat.PERWT24F * feat.sick_disengaged).sum() / 1e6:.0f} million adults) and invite them to book a visit. "
@@ -1337,6 +1339,7 @@ playbook = pd.DataFrame([
          test_design="Randomise eligible sick-but-disengaged adults to outreach or usual care; primary outcome is a contact within 90 days",
          caution="'No contact' is a proxy for unmet need, not a measure of it. This profile's low cost is true by definition."),
     dict(profile=HN, share_of_adults=show("pct_of_adults", HN),
+         headline="Assign care managers: hospital follow-up, medicine review, mental health screening and specialist coordination.",
          who_they_are=f"Adults with the most health problems, who often need the ER or hospital. {ob('pct_any_er', HN)[0]:.0f}% had an ER visit; "
                       f"they account for {ob('share_of_total_spend_pct', HN)[0]:.0f}% of all spending.",
          action="Assign care managers. Follow up after every hospital stay, review medicines, screen for depression and anxiety, "
@@ -1354,6 +1357,7 @@ playbook = pd.DataFrame([
          test_design="Waitlist-control pilot: enrol half now and half later, then compare",
          caution="People chosen for being high-cost tend to cost less the next year anyway (regression to the mean), so a control group is essential."),
     dict(profile=SR, share_of_adults=show("pct_of_adults", SR),
+         headline="Screen for food, transport and cost problems and connect people to help; offer a nurse line and urgent-care clinics instead of the ER. Pilot first.",
          who_they_are=f"Adults facing cost and social barriers (low education, delayed care because of cost, public insurance) who use the ER more. "
                       f"{ob('pct_any_er', SR)[0]:.0f}% had an ER visit.",
          action="Ask about food, transport and cost problems and connect people to help. Offer a nurse phone line and urgent-care "
@@ -1372,6 +1376,7 @@ playbook = pd.DataFrame([
          caution="This profile is separated mainly by low education. Its higher ER use is an association, and its spending is not clearly "
                  "different from routine users."),
     dict(profile="All profiles (equity safeguard)", share_of_adults="100%",
+         headline="Check each quarter whether some groups (uninsured, Hispanic, Black, low-income) go without care. Pair with help to enrol in insurance.",
          who_they_are="All adults, looked at by insurance, race and ethnicity, income, sex and age.",
          action="Every quarter, check whether some groups (for example uninsured, Hispanic, Black or low-income adults) are going without care. "
                 "Pair this with help to enrol in insurance.",

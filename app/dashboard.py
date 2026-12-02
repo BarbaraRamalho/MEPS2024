@@ -55,21 +55,18 @@ def load(name):
 
 try:
     desc, outc, spend = load("profiles_description"), load("outcomes_by_profile"), load("spend_concentration")
-    q4, mix = load("q4_sick_disengaged"), load("fairness_profile_mix")
-    within, unmet = load("fairness_within_profile"), load("fairness_unmet_need")
+    q4 = load("q4_sick_disengaged")
     pb = load("playbook")
     val, ksel, gate = load("cluster_validation"), load("cluster_k_selection"), load("readiness_gate")
     pstab = load("cluster_profile_stability")
     wf, imp = load("readiness_waterfall"), load("cluster_imputation_check")
     coords_raw, loadings, pvar = load("profiles_pca_coords"), load("profiles_pca_loadings"), load("profiles_pca_variance")
-    ua = load("fairness_unmet_observed_vs_adjusted")
+    mix = load("fairness_profile_mix")
 except FileNotFoundError as e:
     st.error(f"Missing output table: {Path(str(e.filename)).name}. Run notebooks/meps_pathways.py first.")
     st.stop()
 
-for t in (mix, within, unmet):
-    t["flag"] = t["flag"].fillna("")
-
+mix["flag"] = mix["flag"].fillna("")
 n_adults = int(wf.people.iloc[-1])
 millions = float(wf.us_adults_millions_weighted.iloc[-1])
 p90 = re.search(r"\$([\d,]+)", gate[gate.check.str.contains("Spending concentration")].note.iloc[0])
@@ -124,19 +121,16 @@ h2, [data-testid="stHeading"] h2 {{ margin-top: 0.2rem; font-size: 1.4rem !impor
 /* Decision comparison table (page 2) */
 .cmp {{ width: 100%; border-collapse: collapse; font-size: 0.86rem; table-layout: fixed; }}
 .cmp th {{ background: {LIGHT}; color: {DARK}; text-align: left; padding: 7px 10px; font-weight: 700; }}
-.cmp td {{ padding: 8px 10px; border-bottom: 1px solid {PALE_GREY}; vertical-align: top; }}
+.cmp td {{ padding: 5px 10px; border-bottom: 1px solid {PALE_GREY}; vertical-align: top; }}
 .cmp .n {{ font-size: 1.3rem; font-weight: 700; color: {DARK}; line-height: 1.2; }}
+.cmp.sm {{ font-size: 0.8rem; }}
+.cmp.sm td {{ padding: 5px 8px; }}
 .cmp .s {{ font-size: 0.76rem; color: {SLATE}; margin-top: 2px; line-height: 1.3; }}
-/* Plan cards (page 2) */
-.pcard {{ background: #f4fafb; border-radius: 8px; padding: 10px 14px; min-height: 100%; }}
-.pcard .lab {{ font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: {SLATE}; margin-top: 8px; }}
-.pcard .txt {{ font-size: 0.87rem; line-height: 1.35; color: {TEXT}; }}
-.pcard .caut {{ font-size: 0.78rem; line-height: 1.3; color: {SLATE}; font-style: italic; margin-top: 8px; }}
 /* Focus drop-down (page 1): lifted into the top bar, left of the page links. On narrow windows it stays in the page flow. */
 .st-key-focus {{ position: fixed; top: {(NAV_HEIGHT - 42) // 2}px; right: 690px; width: 215px; z-index: 1000002; }}
 @media (max-width: 1250px) {{ .st-key-focus {{ position: static; width: 215px; }} }}
 /* Decision cards, plan cards and tiles: cancel the -1rem bottom margin Streamlit puts on the last element of a markdown block */
-.dcard, .pcard {{ margin-bottom: 1rem !important; }}
+.dcard {{ margin-bottom: 1rem !important; }}
 .dcard {{ background: #f4fafb; border-radius: 8px; padding: 6px 12px; min-height: 86px; }}
 .dcard .big {{ font-size: 1.02rem; font-weight: 700; color: {DARK}; margin: 2px 0 1px; line-height: 1.25; }}
 .dcard .small {{ font-size: 0.8rem; color: {TEXT}; line-height: 1.3; }}
@@ -178,21 +172,6 @@ ABOUT = (f"**Data:** MEPS 2024 Full-Year Consolidated file (AHRQ, public).  \n"
          f"**Estimates** are survey-weighted. Bars show 95% confidence intervals (99% for fairness comparisons).  \n"
          f"**Design:** one year of data. Profiles describe patterns; they do not predict or prove causes.  \n"
          f"**Note:** the No-contact profile has near-zero cost by definition (no contact with care), so its low cost is not a finding.")
-FLAG_RULE = ("A group is flagged when the 99% interval excludes no difference AND the gap is at least 5 percentage points "
-             "(20% of the profile average for spending). Groups with fewer than 100 people are marked too thin. "
-             "A flag means look closer, not discrimination. Comparisons are unadjusted unless stated.")
-
-
-Q5_HELP = ("**How to read the chart:** each dot is the share of high-need adults who had no contact with care all year. "
-           "Left: as observed. Right: what we would expect if every high-need adult had the same mix of the other factors "
-           "(age, insurance, income, sex, race), which shows whether a gap is explained by them. A dot to the right of the dashed line means more "
-           "adults without care than average, to the left means fewer. Dark dot = clearly different from the average for all high-need adults "
-           "(the interval excludes it and the gap is at least 5 points), medium dot = statistically different but by less than 5 points, "
-           "light dot = no clear difference, hollow dot = fewer than 100 high-need people. Whiskers are 99% intervals. 'No contact' is a proxy for unmet need: some people with an old "
-           "diagnosis may be stable and not need a visit. The adjustment omits language, immigration status, region and severity.  \n\n"
-           "**Detail by profile (button):** profile mix, ER use and spending within each profile. Flag rule: " + FLAG_RULE)
-
-
 def wrap(name, width=13):
     """Break a long label over several lines so it stays horizontal and readable."""
     return "<br>".join(textwrap.wrap(str(name), width))
@@ -217,6 +196,60 @@ def bar_ci(df, x, y, lo, hi, color_map=None, title="", fmt=".1f", suffix="", ref
     fig.update_layout(title=title, height=height or CHART_H, margin=dict(t=46, b=10, l=10, r=64 if ref is not None else 10), showlegend=False,
                       yaxis_title=None, xaxis_title=None, yaxis_range=[0, float(df[hi].max()) * 1.18])
     return style_x(fig, df[x], short, wrap_width)
+
+
+def b_numbers():
+    """The figures behind Decision B, in one place (used by the page 1 header, charts and caption)."""
+    g = q4[q4.measure == "pct_of_adults"].set_index("group")
+    nc = outc[(outc.profile == NC_) & (outc.metric == "pct_of_adults")].iloc[0]
+    nc_m = pd.Series(dict(estimate=nc.estimate, ci_low=nc.ci_low, ci_high=nc.ci_high, us_adults_millions=nc.estimate / 100 * millions))
+    dis, pri, sick = g.loc["Sick but disengaged"], g.loc["Priority (plus access barrier)"], g.loc["High need (any contact)"]
+    in_nc = q4[(q4.group == "Sick but disengaged") & (q4.measure == "pct_in_no_contact_profile")].estimate.iloc[0] / 100
+    return dict(nc=nc_m, dis=dis, pri=pri, sick=sick, share_sick_in_nc=dis.us_adults_millions * in_nc / nc_m.us_adults_millions)
+
+
+def b_funnel(violet, height=210):
+    """Decision B: how many sick adults had no care. Starts from the No-contact profile (no visits all year) and narrows to the sick adults inside it.
+    `violet` is the colour of the No-contact profile (faded when another profile is in focus)."""
+    n = b_numbers()
+    parent = faded(violet, 0.45)                                      # the whole No-contact profile, lighter than the sick adults inside it
+    steps = [("No-contact<br>profile", n["nc"], parent), ("...of whom<br>sick", n["dis"], violet), ("...also uninsured or<br>delayed care", n["pri"], violet)]
+    fig = go.Figure(go.Bar(
+        y=[t[0] for t in steps], x=[t[1].estimate for t in steps], orientation="h", marker_color=[t[2] for t in steps], width=0.6,
+        error_x=dict(type="data", symmetric=False, array=[t[1].ci_high - t[1].estimate for t in steps],
+                     arrayminus=[t[1].estimate - t[1].ci_low for t in steps], color="#5f6f78", thickness=1.2, width=3),
+        hovertemplate="%{y}<br>%{x:.1f}% of US adults (95% interval %{customdata[0]:.1f} to %{customdata[1]:.1f})<extra></extra>",
+        customdata=[[t[1].ci_low, t[1].ci_high] for t in steps]))
+    fig.add_trace(go.Scatter(y=[t[0] for t in steps], x=[t[1].ci_high for t in steps], mode="text", hoverinfo="skip",
+                             text=[f"  {t[1].estimate:.0f}% ({t[1].us_adults_millions:.0f}M)" if t[1].estimate >= 10 else
+                                   f"  {t[1].estimate:.1f}% ({t[1].us_adults_millions:.1f}M)" for t in steps], textposition="middle right"))
+    fig.update_layout(title="How many? Inside the<br>No-contact profile (% of adults)", height=height, margin=dict(t=56, b=8, l=10, r=10), showlegend=False,
+                      xaxis=dict(range=[0, n["nc"].estimate * 2.6], ticksuffix="%"), yaxis=dict(autorange="reversed"))
+    return fig
+
+
+def social_risk_chart(dim, focus, height=210):
+    """The pilot: who is in the Social-risk profile? Share of each group (race, insurance, income, age, sex) that falls in it, with 99% intervals.
+    Full colour = clearly different from all adults (interval excludes the average and the gap is 5+ points); pale = not clearly different."""
+    t = mix[(mix.profile == SR_) & (mix.dimension == dim)].reset_index(drop=True)
+    overall = float(t.overall_pct.iloc[0])
+    base = COLORS[SR_]
+    tone = (lambda c: faded(c)) if focus not in (None, SR_) else (lambda c: c)        # dimmed when another profile is in focus
+    sig = t.flag.isin(["over-represented", "under-represented"])
+    thin = t.flag.eq("too thin")
+    colors = ["white" if th else (tone(base) if sg else tone(faded(base, 0.55))) for sg, th in zip(sig, thin)]
+    fig = go.Figure(go.Scatter(
+        x=t.pct_of_group, y=t.group, mode="markers", marker=dict(color=colors, size=12, line=dict(color=[GREY if th else c for th, c in zip(thin, colors)], width=1.5)),
+        error_x=dict(type="data", symmetric=False, array=t.ci_high - t.pct_of_group, arrayminus=t.pct_of_group - t.ci_low, color="#8a9aa0", thickness=1.3, width=3),
+        customdata=np.c_[t.ci_low, t.ci_high, t.people],
+        hovertemplate="%{y}: %{x:.1f}% of the group are in this profile<br>99% interval %{customdata[0]:.1f} to %{customdata[1]:.1f}; %{customdata[2]:.0f} people<extra></extra>"))
+    xmax = float(t.ci_high.max()) * 1.35
+    fig.add_trace(go.Scatter(x=[xmax] * len(t), y=t.group, mode="text", text=[f"{v:.0f}%" for v in t.pct_of_group], textposition="middle left",
+                             hoverinfo="skip", textfont=dict(size=12, color=DARK)))
+    fig.add_vline(x=overall, line_dash="dash", line_color=DARK)
+    fig.update_layout(title=f"Who is in it? % of each group<br>(dashed line: all adults, {overall:.1f}%)", height=height, margin=dict(t=56, b=8, l=10, r=10),
+                      showlegend=False, xaxis=dict(range=[0, xmax], ticksuffix="%"), yaxis=dict(autorange="reversed"))
+    return fig
 
 
 # ==================================================================================================
@@ -330,21 +363,12 @@ def page_patients():
                               fillcolor="rgba(255,255,255,0.78)", line_width=0, layer="above")
         show(fig)
 
-    hq, hs = st.columns(2)       # even split, so the selector sits exactly above the chart it controls (the right-hand one)
-    hq.header(f"Ⓐ Ⓒ Where the costliest adults sit: {sp.loc[R_, 'share_of_high_cost_adults_pct']:.0f}% in the routine group", help="Questions 2 and 3. How do care use and cost differ? Audience: clinical, market access, commercial. Decision: where to focus first, and where to shift care from acute to routine.")
-    metric_names = {"pct_any_er": "Any ER visit (%)", "pct_any_inpatient": "Any inpatient stay (%)",
-                    "mean_office_visits": "Office visits per person", "mean_spend_usd": "Average annual spending ($)",
-                    "pct_high_cost": "High-cost adults (% in profile)"}
-    label_to_key = {v: k for k, v in metric_names.items()}
-    choice = label_to_key[hs.selectbox("Measure", list(label_to_key), label_visibility="collapsed")]
-    sel = outc[(outc.metric == choice) & (outc.profile.isin(PROFILES))].set_index("profile").loc[PROFILES].reset_index()
-    sel["ci_low"], sel["ci_high"] = sel.ci_low.fillna(sel.estimate), sel.ci_high.fillna(sel.estimate)   # medians have no interval
-    ref = metric_row("All adults", choice)[0]
-    unit = outc[outc.metric == choice].unit.iloc[0]
-    fmt = ",.0f" if unit == "$" else (".2f" if unit in ("visits", "fills") else ".1f")
-    c_spend, c_measure = st.columns(2)
+    bn = b_numbers()
+    dis_row, pri_row = bn["dis"], bn["pri"]
+    c_spend, c_b, c_p = st.columns([5, 3.5, 3.5])
     with c_spend:
-        sp = spend.set_index("profile").loc[PROFILES]
+        st.header(f"Ⓐ Ⓒ Where the costliest adults sit: {sp.loc[R_, 'share_of_high_cost_adults_pct']:.0f}% in the routine group",
+                  help="Questions 2 and 3. How do care use and cost differ? Audience: clinical, market access, commercial. Decision: where to focus first, and where to shift care from acute to routine.")
         views = [("pct_of_adults", "Share of<br>US adults"), ("share_of_total_spend_pct", "Share of all<br>spending"),
                  ("share_of_high_cost_adults_pct", "Share of the<br>high-cost adults")]
         fig = go.Figure()
@@ -356,131 +380,40 @@ def page_patients():
                                  hovertemplate=prof + ": %{x:.1f}%<extra></extra>"))
         fig.update_layout(barmode="stack", title="Where adults, spending and high-cost adults sit (%)",
                           height=CHART_H, margin=dict(t=50, b=10, l=10, r=10), xaxis=dict(range=[0, 100], ticksuffix="%"),
-                          yaxis=dict(autorange="reversed"), legend=dict(orientation="h", y=-0.12, traceorder="normal"), bargap=0.3)
+                          yaxis=dict(autorange="reversed"), legend=dict(orientation="h", y=-0.12, traceorder="normal", font=dict(size=11), entrywidth=100, entrywidthmode="pixels"), bargap=0.3)
         show(fig)
-    with c_measure:
-        show(bar_ci(sel, "profile", "estimate", "ci_low", "ci_high", cmap, metric_names[choice], fmt=fmt,
-                    suffix="%" if unit == "%" else "", ref=ref))
+    with c_b:
+        st.header(f"Ⓑ {dis_row.us_adults_millions:.1f}M sick adults had no care in 2024",
+                  help="**Questions 4 and 5.** The 11.1 million are the sick adults inside the No-contact profile (adults with no office, outpatient, ER or hospital visit all year). "
+                       f"They are about {bn['share_sick_in_nc'] * 100:.0f}% of that profile; the rest are mostly healthy adults with no need for a visit. "
+                       f"Of all {bn['sick'].us_adults_millions:.0f} million sick adults, about 1 in {round(bn['sick'].estimate / dis_row.estimate)} had no care.  \n"
+                       "'No contact' is a proxy for unmet need: some people may be stable and not need a visit. "
+                       f"Priority group (also uninsured or delayed care for cost): {int(pri_row.people_in_sample)} people, so its interval is wide.  \n\n" + ABOUT)
+        show(b_funnel(cmap[NC_]))
+        st.caption(f"About {bn['share_sick_in_nc'] * 100:.0f}% of the No-contact profile is sick; the rest are mostly healthy adults with no need for a visit. "
+                   "Sick = 2+ chronic conditions, a functional limitation, or fair/poor health. No care = no office, outpatient, ER or hospital visit in 2024.")
+    with c_p:
+        d_sr, d_r = desc.set_index("profile").loc[SR_], desc.set_index("profile").loc[R_]
+        stab = float(pstab.set_index("profile").loc[SR_, "mean_overlap_jaccard"])
+        er_sr, er_r = metric_row(SR_, "pct_any_er")[0], metric_row(R_, "pct_any_er")[0]
+        st.header("Pilot: who is in the social-risk profile?",
+                  help=f"**The Social-risk profile** is {sp.loc[SR_, 'pct_of_adults']:.1f}% of adults ({sp.loc[SR_, 'pct_of_adults'] / 100 * millions:.0f} million): adults facing cost and "
+                       f"social barriers who use the ER more ({er_sr:.0f}% had an ER visit, against {er_r:.0f}% of routine users).  \nIt is built from need, social-risk inputs "
+                       f"(delayed care for cost, food stamps, low education) and care mix. Race, insurance, age and sex were not inputs, so over- or under-representation there "
+                       f"is a real pattern. It is separated mainly by low education, and its higher ER use is an association, not a cause. It is the least stable of the four "
+                       f"profiles (overlap {stab:.2f}), so treat it as a pilot.  \n\n" + ABOUT)
+        dims = list(mix.dimension.unique())
+        dim = st.selectbox("Compare by", dims, index=dims.index("Insurance") if "Insurance" in dims else 0, key="sr_dim",
+                           label_visibility="collapsed", format_func=lambda x: f"Compare by: {x}")
+        show(social_risk_chart(dim, focus))
+        st.caption("Full colour = clearly different from all adults (99% interval excludes the average, gap of 5+ points). "
+                   f"Defined mainly by low education ({d_sr.low_educ * 100:.0f}% under 12 years; routine users {d_r.low_educ * 100:.0f}%) and food stamps "
+                   f"({d_sr.food_stamps * 100:.0f}% vs {d_r.food_stamps * 100:.0f}%). Least stable profile (overlap {stab:.2f}), so a pilot."
+                   + (" Income gaps are partly built in, because food stamps and education relate to income." if dim == "Poverty" else ""))
 
 
-P3 = [p for p in PROFILES if p != "No contact, mostly low need"]   # profiles where ER use and spending can be compared
-
-
-def fairness_scorecard(dim):
-    """One heatmap for Q5: rows are the groups of the chosen dimension, columns are every gap we test.
-    Only gaps that pass the flag rule are coloured; the rest stay white. Hover a cell for numbers and the 99% interval."""
-    groups = list(mix[mix.dimension == dim].group.unique())
-    cols = [("mix", p) for p in PROFILES] + [("unmet", None)] + [("er", p) for p in P3] + [("spend", p) for p in P3]
-    xl = [SHORT[p] for p in PROFILES] + ["High-need adults"] + [SHORT[p] for p in P3] + [SHORT[p] for p in P3]
-    z = np.full((len(groups), len(cols)), np.nan)
-    txt = np.full((len(groups), len(cols)), "", dtype=object)
-    hov = np.full((len(groups), len(cols)), "", dtype=object)
-    for i, g in enumerate(groups):
-        for j, (kind, p) in enumerate(cols):
-            if kind == "mix":
-                r = mix[(mix.dimension == dim) & (mix.group == g) & (mix.profile == p)].iloc[0]
-                val, flag, scale, label = r.gap_pp, r.flag, r.gap_pp / 20, f"{r.gap_pp:+.1f}"
-                flagged = flag in ("over-represented", "under-represented")
-                tip = (f"{g} in '{p}': {r.pct_of_group:.1f}% of the group vs {r.overall_pct:.1f}% overall "
-                       f"(99% interval for the group share {r.ci_low:.1f} to {r.ci_high:.1f}; {int(r.people)} people in the group)")
-            elif kind == "unmet":
-                r = unmet[(unmet.dimension == dim) & (unmet.group == g)].iloc[0]
-                val, flag, scale, label = r.difference_pp, r.flag, r.difference_pp / 20, f"{r.difference_pp:+.1f}"
-                flagged = flag in ("higher", "lower")
-                tip = (f"{g}: {r.pct_no_contact:.1f}% of high-need adults had no contact vs {r.rest_of_high_need_pct:.1f}% of other high-need adults "
-                       f"(gap {r.difference_pp:+.1f} points, 99% interval {r.ci_low:.1f} to {r.ci_high:.1f}; {int(r.high_need_people)} high-need people)")
-            else:
-                outcome = "any_er" if kind == "er" else "mean_spend"
-                r = within[(within.dimension == dim) & (within.group == g) & (within.profile == p) & (within.outcome == outcome)].iloc[0]
-                flag = r.flag
-                flagged = flag in ("higher", "lower")
-                if kind == "er":
-                    scale, label = r.difference / 20, f"{r.difference:+.1f}"
-                    tip = (f"{g} in '{p}': ER visit {r.group_value:.1f}% vs {r.rest_of_profile:.1f}% for the rest of the profile "
-                           f"(gap {r.difference:+.1f} points, 99% interval {r.ci_low:.1f} to {r.ci_high:.1f}; {int(r.people_in_cell)} people)")
-                else:
-                    scale, label = r.difference / max(r.rest_of_profile, 1) / 0.5, f"{r.difference / 1000:+.1f}k"
-                    tip = (f"{g} in '{p}': average spending ${r.group_value:,.0f} vs ${r.rest_of_profile:,.0f} for the rest of the profile "
-                           f"(gap ${r.difference:,.0f}, 99% interval ${r.ci_low:,.0f} to ${r.ci_high:,.0f}; {int(r.people_in_cell)} people)")
-            if flag == "too thin":
-                txt[i, j], hov[i, j] = "thin", tip + " . Too few people to judge."
-            else:
-                z[i, j] = abs(float(np.clip(scale, -1, 1))) if flagged else 0.0     # colour only flagged gaps; darker = bigger gap, the sign is in the text
-                txt[i, j], hov[i, j] = label + ("*" if flagged else ""), tip
-            hov[i, j] = "<br>".join(textwrap.wrap(hov[i, j], 58))
-    fig = go.Figure(go.Heatmap(z=z, x=list(range(len(cols))), y=groups, text=txt, texttemplate="%{text}", hovertext=hov,
-                               hovertemplate="%{hovertext}<extra></extra>", hoverlabel=dict(align="left", bgcolor="white", font=dict(color=TEXT, size=12)),
-                               zmin=0, zmax=1, showscale=False,
-                               colorscale=[[0, "#ffffff"], [1, SLATE]], xgap=2, ygap=2))
-    for x0, x1, name in [(0, 3, "Share of group in profile<br>vs overall (points)"), (4, 4, "Unmet need<br>(points)"),
-                         (5, 7, "ER visit gap within<br>profile (points)"), (8, 10, "Spending gap within<br>profile ($ thousand)")]:
-        fig.add_annotation(x=(x0 + x1) / 2, y=1.0, yref="paper", yanchor="bottom", text=f"<b>{name}</b>", showarrow=False, font=dict(size=11, color=DARK))
-    for xv in (3.5, 4.5, 7.5):
-        fig.add_vline(x=xv, line_color=PALE_GREY, line_width=3)
-    fig.update_layout(height=120 + 40 * len(groups), margin=dict(t=56, b=10, l=10, r=10), yaxis=dict(autorange="reversed"))
-    fig.update_xaxes(tickmode="array", tickvals=list(range(len(cols))), ticktext=[wrap(l, 9) for l in xl], tickangle=0,
-                     tickfont=dict(size=10), side="bottom", showgrid=False)
-    fig.update_yaxes(showgrid=False)
-    return fig
-
-
-def unmet_observed_vs_adjusted():
-    """Q5 main chart: high-need adults with no contact, for every group. Left = observed, right = adjusted for the other factors."""
-    d = ua.copy()
-    d[["obs_flag", "adj_flag"]] = d[["obs_flag", "adj_flag"]].fillna("")
-    overall = d.overall_pct.iloc[0]
-    y = [d.dimension.tolist(), d.group.tolist()]          # two-level axis: dimension, then group
-    fig = make_subplots(rows=1, cols=2, shared_yaxes=True, horizontal_spacing=0.02,
-                        subplot_titles=(f"What we see (dashed line: all high-need adults, {overall:.0f}%)",
-                                        "If the other factors were equal (adjusted)"))
-    for c, (est, lo, hi, flag, tag) in enumerate([("observed_pct", "obs_lo", "obs_hi", "obs_flag", "Observed"),
-                                                  ("adjusted_pct", "adj_lo", "adj_hi", "adj_flag", "Adjusted")], start=1):
-        # dark = interval excludes the average AND gap of 5+ points (the notebook's flag); medium = interval excludes the average but the gap
-        # is smaller. Direction is shown by the position left or right of the dashed line, so no profile colour is used here.
-        cats = ["thin" if f == "too thin" else "clear" if f in ("above", "below") else
-                "slight" if (l > overall or h < overall) else "none"
-                for f, l, h in zip(d[flag], d[lo], d[hi])]
-        shade = {"clear": DARK, "slight": SLATE_LIGHT, "none": PALE_GREY, "thin": "white"}
-        colors = [shade[c_] for c_ in cats]
-        outline = [GREY if c_ == "thin" else shade[c_] for c_ in cats]
-        hover = [f"{tag}: {g}: {e:.1f}% had no contact (99% interval {l:.1f} to {h:.1f}; {int(n)} high-need people)"
-                 for g, e, l, h, n in zip(d.group, d[est], d[lo], d[hi], d.high_need_people)]
-        fig.add_trace(go.Scatter(x=d[est], y=y, mode="markers", marker=dict(color=colors, size=9, line=dict(color=outline, width=1.5)), showlegend=False,
-                                 error_x=dict(type="data", symmetric=False, array=d[hi] - d[est], arrayminus=d[est] - d[lo],
-                                              color="#8a9aa0", thickness=1.3, width=3),
-                                 hovertext=hover, hovertemplate="%{hovertext}<extra></extra>"), row=1, col=c)
-        fig.add_trace(go.Scatter(x=[66] * len(d), y=y, mode="text", text=[f"{v:.0f}%" for v in d[est]], textposition="middle right",
-                                 textfont=dict(color=DARK, size=11), hoverinfo="skip", showlegend=False), row=1, col=c)
-        fig.add_vline(x=overall, line_dash="dash", line_color=DARK, row=1, col=c)
-    for name, colr in [("clearly different from average (5+ points)", DARK), ("different, but by less than 5 points", SLATE_LIGHT),
-                       ("no clear difference", PALE_GREY), ("fewer than 100 people", "white")]:
-        fig.add_trace(go.Scatter(x=[None], y=[None], mode="markers", name=name,
-                                 marker=dict(color=colr, size=9, line=dict(color=GREY if colr == "white" else colr, width=1.5))), row=1, col=1)
-    fig.update_layout(height=96 + 22 * len(d), showlegend=True, margin=dict(t=40, b=10, l=10, r=10),
-                      legend=dict(orientation="h", x=0.5, xanchor="center", y=-0.07, yanchor="top", font=dict(size=11)))
-    fig.update_xaxes(range=[0, 74], tickvals=[0, 20, 40, 60], ticksuffix="%")
-    fig.update_yaxes(autorange="reversed")
-    fig.update_annotations(font_size=12, font_color=DARK)
-    return fig
-
-
-@st.dialog("Equity: who goes without care?", width="large")
-def equity_dialog():
-    t1, t2 = st.tabs(["High-need adults with no care, by group", "Detail by profile"])
-    with t1:
-        show(unmet_observed_vs_adjusted())
-        st.caption("Each dot is the share of high-need adults in that group with no care contact all year. A dot to the right of the dashed line "
-                   "means more adults without care than average; to the left, fewer.")
-        with st.expander("How to read this chart"):
-            st.markdown(Q5_HELP)
-    with t2:
-        dim = st.radio("Compare by", list(mix.dimension.unique()), horizontal=True)
-        show(fairness_scorecard(dim))
-        st.caption("Only flagged gaps are coloured (darker = bigger gap; the + or - in the cell gives the direction); * = flagged; thin = fewer than 100 people. Hover a cell for numbers and the 99% interval. " + FLAG_RULE)
-
-
-@st.dialog("How do sick adults with no care differ from sick adults who had care?", width="large")
-def traits_dialog():
+def traits_chart(height):
+    """Who are the sick adults with no care? Share with each trait, compared with sick adults who did have care."""
     trait_names = {"uninsured": "Uninsured", "delayed care for cost": "Delayed care for cost", "fair/poor physical health": "Fair/poor physical health",
                    "2+ chronic conditions": "2+ chronic conditions", "any prescription fill": "Filled any prescription",
                    "income below low-income band": "Low income or poor"}
@@ -497,14 +430,13 @@ def traits_dialog():
             error_x=dict(type="data", symmetric=False, array=r.ci_high - r.estimate, arrayminus=r.estimate - r.ci_low, color=colr, thickness=1.2, width=3),
             hovertemplate="%{y}: %{x:.1f}% (95% interval %{customdata[0]:.1f} to %{customdata[1]:.1f})<extra>" + nm + "</extra>",
             customdata=np.c_[r.ci_low, r.ci_high]))
-    fig.update_layout(title="Share of each group with each trait (%)", height=CHART_H + 20, margin=dict(t=46, b=10, l=10, r=10),
-                      xaxis=dict(range=[0, 100], ticksuffix="%"), yaxis=dict(autorange="reversed"), legend=dict(orientation="h", y=-0.12))
-    show(fig)
+    fig.update_layout(title="Share of each group with each trait (%)", height=height, margin=dict(t=36, b=8, l=10, r=10),
+                      xaxis=dict(range=[0, 100], ticksuffix="%"), yaxis=dict(autorange="reversed"), legend=dict(orientation="h", y=-0.14, font=dict(size=11)))
     rx_a, rx_b = no_care.loc["pct_any prescription fill", "estimate"], had_care.loc["pct_any prescription fill", "estimate"]
     un_a, un_b = no_care.loc["pct_uninsured", "estimate"], had_care.loc["pct_uninsured", "estimate"]
-    st.caption(f"Sick = 2+ chronic conditions, a functional limitation, or fair/poor health. No care = no office, outpatient, ER or hospital visit in 2024. "
-               f"They are far more often uninsured ({un_a:.0f}% vs {un_b:.0f}%), and only {rx_a:.0f}% fill any prescription ({rx_b:.0f}% of sick adults "
-               f"with care). {no_care.loc['pct_in_no_contact_profile', 'estimate']:.1f}% of them sit in the No-contact profile (violet).")
+    cap = (f"They are far more often uninsured ({un_a:.0f}% vs {un_b:.0f}%), and only {rx_a:.0f}% fill any prescription ({rx_b:.0f}% of sick adults "
+           f"with care). {no_care.loc['pct_in_no_contact_profile', 'estimate']:.1f}% of them sit in the No-contact profile (violet).")
+    return fig, cap
 
 
 @st.dialog("Can we trust the profiles? Validation and data readiness", width="large")
@@ -564,39 +496,23 @@ def esc(x):
     return html.escape(str(x), quote=True).replace("$", "&#36;")
 
 
-def plan_card(profile, compact=False):
-    """The plan for one decision, from the playbook table. Hover the card for how we would test it."""
-    r = pb[pb.profile == profile].iloc[0]
-
-    def row(label, text):
-        return f'<div class="lab">{label}</div><div class="txt">{esc(text)}</div>'
-    return (f'<div class="pcard" style="border-left:6px solid {COLORS.get(profile, DARK)}" title="{esc("How we would test it: " + r.test_design)}">'
-            f'{badge(profile)}<b>{esc(DECISIONS[profile][1])}</b>' + row("What we do", r.action)
-            + (row("Who acts", r.who_acts) if compact else row("Who acts, and when", f"{r.who_acts}. When: {r.when}.")) + row("How we know it works", r.kpi)
-            + ("" if compact else row("Where we start (MEPS 2024)", r.starting_point)) + f'<div class="caut">Caution: {esc(r.caution)}</div></div>')
-
-
 def page_actions():
-    h, b1, b2, b3 = st.columns([5, 2, 2, 2])
-    h.header("Where do we act first, and who is missed?",
-             help="**Questions 4, 5 and 7.** The table puts the three decisions side by side on the same yardsticks. The section below it sizes the sick adults "
-                  "with no care and shows who is most affected (same definition: high need and no contact with care all year). Each decision then has a plan from "
-                  "the playbook.  \n\n" + ABOUT)
-    if b1.button("Equity: all groups", width="stretch"):
-        equity_dialog()
-    if b2.button("Who are the disengaged?", width="stretch"):
-        traits_dialog()
-    if b3.button("Validation and data readiness", width="stretch"):
-        validation_dialog()
-    st.caption("Page 1 showed where the cost sits. Here: the three decisions side by side, who is missed, and the plan. Plans are proposals to test, not proven results.")
-
-    # ---- The three decisions on the same yardsticks
     spd = spend.set_index("profile")
-    total_b = metric_row("All adults", "mean_spend_usd")[0] * millions / 1000           # all adult spending, US$ billion
     when = pb.set_index("profile").when
+    total_b = metric_row("All adults", "mean_spend_usd")[0] * millions / 1000           # all adult spending, US$ billion
     sd = q4[(q4.group == "Sick but disengaged") & (q4.measure == "pct_of_adults")].iloc[0]
-    pri = q4[(q4.group == "Priority (plus access barrier)") & (q4.measure == "pct_of_adults")].iloc[0]
 
+    # ---- Title states the finding; the line under it says what this page adds to page 1
+    st.header("C is the clearest target, A the biggest pool, B an access gap",
+              help="**Questions 4 and 7.** Section 1 puts the three decisions side by side on the same yardsticks. Section 2 describes the sick adults with no care "
+                   "(same definition: high need and no contact with care all year). Section 3 is the plan from the playbook.  \n\n" + ABOUT)
+    cap_col, b3 = st.columns([8, 2])
+    cap_col.caption("**What this page adds.** Page 1 showed where the cost sits and how many adults are missed. Here: (1) the three decisions compared, "
+                    "(2) who the missed adults are, (3) the plan.")
+    if b3.button("Validation and readiness", width="stretch"):
+        validation_dialog()
+
+    # ---- 1. The three decisions on the same yardsticks
     def usd(share):
         v = share / 100 * total_b
         return f"${v / 1000:.1f}T" if v >= 1000 else f"${v:.0f}B"
@@ -608,85 +524,51 @@ def page_actions():
         sh = float(spd.loc[prof, "share_of_total_spend_pct"])
         return f"{sh:.0f}% ({usd(sh)})"
     items = [
-        (R_, f"{spd.loc[R_, 'pct_of_adults'] / 100 * millions:.0f}M", "the whole profile; a watch list would pick a subset of it",
-         pct(spd.loc[R_, "share_of_high_cost_adults_pct"]), spend_txt(R_),
-         f"Cost. The biggest pool of costly adults, but inside a large group where only about 1 in {round(100 / metric_row(R_, 'pct_high_cost')[0])} is costly. "
-         f"Needs a finer way to find them."),
-        (NC_, f"{sd.us_adults_millions:.1f}M", f"sick adults with no care; {pri.us_adults_millions:.1f}M of them also uninsured or delayed care for cost",
-         pct(spd.loc[NC_, "share_of_high_cost_adults_pct"]) + " *", spend_txt(NC_) + " *",
-         "Access and equity. Cost is near zero by definition, so success is a visit, not savings."),
-        (HN_, f"{spd.loc[HN_, 'pct_of_adults'] / 100 * millions:.0f}M", "the whole high-need profile",
-         pct(spd.loc[HN_, "share_of_high_cost_adults_pct"]), spend_txt(HN_),
-         f"Cost and outcomes. The highest cost per adult (${metric_row(HN_, 'mean_spend_usd')[0]:,.0f} a year, {spd.loc[HN_, 'spend_to_population_ratio']:.1f} times "
-         f"the average). The clearest target.")]
+        (R_, f"{spd.loc[R_, 'pct_of_adults'] / 100 * millions:.0f}M", pct(spd.loc[R_, "share_of_high_cost_adults_pct"]), spend_txt(R_),
+         f"Biggest pool, but only 1 in {round(100 / metric_row(R_, 'pct_high_cost')[0])} is costly. Needs a finer method (exercise B1)."),
+        (NC_, f"{sd.us_adults_millions:.1f}M", pct(spd.loc[NC_, "share_of_high_cost_adults_pct"]) + " *", spend_txt(NC_) + " *",
+         "Access and equity. Cost is near zero, so success is a visit, not savings."),
+        (HN_, f"{spd.loc[HN_, 'pct_of_adults'] / 100 * millions:.0f}M", pct(spd.loc[HN_, "share_of_high_cost_adults_pct"]), spend_txt(HN_),
+         f"Clearest target: ${metric_row(HN_, 'mean_spend_usd')[0]:,.0f} a year per adult, {spd.loc[HN_, 'spend_to_population_ratio']:.1f}x the average.")]
     rows = ""
-    for prof, adults, adults_note, hc, sp_txt, case in items:
+    for prof, adults, hc, sp_txt, case in items:
         rows += (f'<tr><td style="border-left:6px solid {COLORS[prof]}">{badge(prof)}<b>{esc(DECISIONS[prof][1])}</b></td>'
-                 f'<td><div class="n">{esc(adults)}</div><div class="s">{esc(adults_note)}</div></td>'
-                 f'<td><div class="n">{esc(hc)}</div></td><td><div class="n">{esc(sp_txt)}</div></td>'
-                 f'<td>{esc(case)}</td><td>{esc(when[prof])}</td></tr>')
-    heads = [("Decision", ""), ("Adults involved", ""), ("Costliest adults reached", "Share of the costliest 10% of adults (by spending) who are in this group."),
-             ("Share of all spending", "Share of all adult health spending, and in brackets the dollar amount, in 2024."), ("The case", ""), ("When", "")]
+                 f'<td><div class="n">{esc(adults)}</div></td><td><div class="n">{esc(hc)}</div></td><td><div class="n">{esc(sp_txt)}</div></td>'
+                 f'<td>{esc(case)}</td></tr>')
+    heads = [("Decision", ""), ("Adults involved", "A and C: the whole profile. B: the sick adults with no care."),
+             ("Costliest adults reached", "Share of the costliest 10% of adults (by spending) who are in this group."),
+             ("Share of all spending", "Share of all adult health spending in 2024, and in brackets the dollar amount."), ("What it tells us", "")]
     head = "".join(f'<th title="{esc(t)}">{h_}</th>' for h_, t in heads)
-    widths = "".join(f'<col style="width:{w}%">' for w in (19, 17, 11, 14, 25, 14))
+    widths = "".join(f'<col style="width:{w}%">' for w in (21, 10, 14, 16, 39))
+    st.subheader("1. How the three decisions compare")
     st.markdown(f'<table class="cmp"><colgroup>{widths}</colgroup><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>', unsafe_allow_html=True)
-    st.caption("Costliest = the top 10% of adults by spending. * Decision B's group sits inside the No-contact profile, so these two figures are for the whole profile "
+    st.caption("Costliest = the top 10% of adults by spending. * B's group sits inside the No-contact profile, so these two figures cover the whole profile "
                "and are an upper limit for the sick adults with no care.")
 
-    # ---- Decision B: how many are missed, and who
-    uni_cost = metric_row(NC_, "mean_spend_usd")[0]
-    st.header(f"Ⓑ {sd.us_adults_millions:.1f} million sick adults had no care in 2024, most often the uninsured",
-              help="**Questions 4 and 5.** Q4 sizes the group, Q5 shows who is most affected. They use the same definition: high need and no contact with care all year.  \n\n" + ABOUT)
-    st.caption(f"In MEPS this group costs almost nothing (the No-contact profile averages ${uni_cost:,.0f} a year), so the case is access and equity. "
-               f"Success is a visit, not savings.")
-    lB, rB = st.columns(2, gap="large")
-    with lB:
-        g = q4[q4.measure == "pct_of_adults"].set_index("group")
-        sick, dis = g.loc["High need (any contact)"], g.loc["Sick but disengaged"]
-        steps = [("Sick adults", sick, SLATE_LIGHT), ("Sick, no care<br>in 2024", dis, COLORS[NC_]),
-                 ("...and uninsured or<br>delayed care for cost", pri, COLORS[NC_])]
-        fig = go.Figure(go.Bar(
-            y=[t[0] for t in steps], x=[t[1].estimate for t in steps], orientation="h", marker_color=[t[2] for t in steps], width=0.6,
-            error_x=dict(type="data", symmetric=False, array=[t[1].ci_high - t[1].estimate for t in steps],
-                         arrayminus=[t[1].estimate - t[1].ci_low for t in steps], color="#5f6f78", thickness=1.2, width=3),
-            hovertemplate="%{y}<br>%{x:.1f}% of US adults (95% interval %{customdata[0]:.1f} to %{customdata[1]:.1f})<extra></extra>",
-            customdata=[[t[1].ci_low, t[1].ci_high] for t in steps]))
-        fig.add_trace(go.Scatter(y=[t[0] for t in steps], x=[t[1].ci_high for t in steps], mode="text", hoverinfo="skip",
-                                 text=[f"  {t[1].estimate:.0f}% ({t[1].us_adults_millions:.0f}M)" if t[1].estimate >= 10 else
-                                       f"  {t[1].estimate:.1f}% ({t[1].us_adults_millions:.1f}M)" for t in steps], textposition="middle right"))
-        fig.update_layout(title="How many? % of US adults (millions in brackets)", height=210, margin=dict(t=40, b=10, l=10, r=10), showlegend=False,
-                          xaxis=dict(range=[0, sick.estimate * 1.75], ticksuffix="%"), yaxis=dict(autorange="reversed"))
+    # ---- 2 and 3: who is missed (B), and the plan
+    left, right = st.columns([4, 8], gap="large")
+    with left:
+        st.subheader("2. Ⓑ Who are the disengaged?")
+        fig, cap = traits_chart(290)
         show(fig)
-        st.caption(f"Sick = 2+ chronic conditions, a functional limitation, or fair/poor health. No care = no office, outpatient, ER or hospital visit in 2024. "
-                   f"About 1 in {round(sick.estimate / dis.estimate)} sick adults had no care contact. Priority group: {int(pri.people_in_sample)} people in the sample, "
-                   f"so its interval is wide.")
-    with rB:
-        u = ua[ua.group == "Uninsured"].iloc[0]
-        names = ["Uninsured,<br>observed", "Uninsured, adjusted<br>for other factors", "All high-need<br>adults"]
-        vals, lo, hi = [u.observed_pct, u.adjusted_pct, u.overall_pct], [u.obs_lo, u.adj_lo, u.overall_pct], [u.obs_hi, u.adj_hi, u.overall_pct]
-        fig = go.Figure(go.Bar(
-            y=names, x=vals, orientation="h", width=0.6, marker_color=[COLORS[NC_], COLORS[NC_], GREY],
-            error_x=dict(type="data", symmetric=False, array=[h_ - v for h_, v in zip(hi, vals)], arrayminus=[v - l_ for l_, v in zip(lo, vals)],
-                         color="#5f6f78", thickness=1.2, width=3),
-            hovertemplate="%{y}: %{x:.1f}%<extra></extra>"))
-        fig.add_trace(go.Scatter(y=names, x=hi, mode="text", hoverinfo="skip", text=[f"  {v:.0f}%" for v in vals], textposition="middle right"))
-        fig.update_layout(title="Who? High-need adults with no care contact (%)", height=210, margin=dict(t=40, b=10, l=10, r=10), showlegend=False,
-                          xaxis=dict(range=[0, 62], ticksuffix="%"), yaxis=dict(autorange="reversed"))
-        show(fig)
-        others = [x for x in ua[ua.obs_flag == "above"].group if x != "Uninsured"]
-        st.caption("Uninsured adults are most affected, and the gap persists after adjusting for age, income, sex and race. "
-                   + (f"Also clearly above average: {', '.join(others)}. " if others else "") + "All groups: Equity button.")
+        st.caption("Sick = 2+ chronic conditions, a functional limitation, or fair/poor health. No care = no office, outpatient, ER or hospital visit in 2024 "
+                   "(not 'came once and did not return'). " + cap)
 
-    # ---- The plan for each decision
-    st.subheader("The plan for each decision")
-    pA, pB, pC = st.columns(3, gap="large")
-    pA.markdown(plan_card(R_, compact=True), unsafe_allow_html=True)
-    pB.markdown(plan_card(NC_, compact=True), unsafe_allow_html=True)
-    pC.markdown(plan_card(HN_, compact=True), unsafe_allow_html=True)
-    st.subheader("Also: a pilot and an equity check")
-    sA, sB = st.columns(2, gap="large")
-    sA.markdown(plan_card(SR_), unsafe_allow_html=True)
-    sB.markdown(plan_card("All profiles (equity safeguard)"), unsafe_allow_html=True)
+    with right:
+        st.subheader("3. The plan: who does what, when, and how we track it")
+        rows = ""
+        for prof in (R_, NC_, HN_):
+            r = pb[pb.profile == prof].iloc[0]
+            tip = f"{r.action}   |   How we would test it: {r.test_design}   |   Caution: {r.caution}"
+            rows += (f'<tr><td style="border-left:6px solid {COLORS[prof]}">{badge(prof)}<b>{esc(DECISIONS[prof][1])}</b></td>'
+                     f'<td title="{esc(tip)}">{esc(r.headline)}</td><td>{esc(r.who_acts)}</td><td>{esc(r.when)}</td><td>{esc(r.kpi)}</td></tr>')
+        head = "".join(f"<th>{h_}</th>" for h_ in ["Decision", "What we do", "Who acts", "When", "How we track it"])
+        widths = "".join(f'<col style="width:{w}%">' for w in (15, 30, 20, 19, 16))
+        st.markdown(f'<table class="cmp sm"><colgroup>{widths}</colgroup><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>', unsafe_allow_html=True)
+        eq = "All profiles (equity safeguard)"
+        st.markdown(f'<div style="font-size:0.86rem;margin-top:10px;color:{TEXT}"><b>Also:</b> &nbsp;{badge(SR_)}{esc(DECISIONS[SR_][1])} ({esc(when[SR_])}); '
+                    f'&nbsp;{badge(eq)}{esc(DECISIONS[eq][1])} ({esc(when[eq].lower())})</div>', unsafe_allow_html=True)
+        st.caption("Plans are proposals to test, not proven results. Hover a row for the full action, how we would test it and the main caution.")
 
 
 # ==================================================================================================

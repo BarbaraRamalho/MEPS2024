@@ -13,7 +13,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "outputs"
-P1, P2 = "1. Who are our patients?", "2. What do we do, and is it fair?"
+P1, P2 = "1. Who are our patients?", "2. Where do we act first?"
 
 # Where the dashboard uses each table (only tables the dashboard loads)
 USED = {
@@ -21,16 +21,13 @@ USED = {
     "profiles_pca_coords": (P1, "Q1 scatter, one dot per adult"),
     "profiles_pca_loadings": (P1, "Q1 scatter, what the axes mean (help text)"),
     "profiles_pca_variance": (P1, "Q1 scatter, share of variation shown (help text)"),
-    "outcomes_by_profile": (P1, "Q1 size bars; Q2/Q3 measure chart with selector"),
-    "spend_concentration": (P1, "Q3 stacked bars: adults, spending, high-cost adults"),
-    "readiness_waterfall": (P1, "Top row: people analysed, US adults represented"),
-    "readiness_gate": (f"{P1}; {P2}", "Top row (top-10% share, threshold); validation pop-up"),
-    "q4_sick_disengaged": (P2, "Q4 funnel and comparison chart"),
-    "fairness_unmet_observed_vs_adjusted": (P2, "Q5 chart, observed vs adjusted"),
-    "fairness_profile_mix": (P2, "Q5 'Detail by profile' pop-up"),
-    "fairness_within_profile": (P2, "Q5 'Detail by profile' pop-up"),
-    "fairness_unmet_need": (P2, "Q5 'Detail by profile' pop-up"),
-    "playbook": (P2, "Q7 table"),
+    "outcomes_by_profile": (f"{P1}; {P2}", "Page 1 size bars; page 2 comparison table (cost per adult)"),
+    "spend_concentration": (f"{P1}; {P2}", "Page 1 stacked bars (adults, spending, costliest adults); page 2 comparison table"),
+    "readiness_waterfall": (P1, "Caption under the decision cards: people analysed, US adults represented"),
+    "readiness_gate": (f"{P1}; {P2}", "Top-10% share and threshold (page 1 caption); validation pop-up"),
+    "q4_sick_disengaged": (f"{P1}; {P2}", "Page 1 Decision B funnel; page 2 chart of who the disengaged are"),
+    "fairness_profile_mix": (P1, "Page 1 pilot chart: who is in the Social-risk profile"),
+    "playbook": (P2, "Page 2 plan table"),
     "cluster_validation": (P2, "Validation and data readiness pop-up"),
     "cluster_k_selection": (P2, "Validation pop-up, choosing the number of profiles"),
     "cluster_profile_stability": (P2, "Validation pop-up, stability by profile"),
@@ -71,9 +68,9 @@ WHAT = {
     "fairness_adjusted_race_standardised": "Adjusted no-contact rate by race (standardised)",
     "fairness_adjusted_unmet_need": "Odds ratios from the adjusted no-contact model",
     "fairness_profile_mix": "Share of each group falling in each profile",
-    "fairness_unmet_need": "No-contact gap among high-need adults, by group",
-    "fairness_unmet_observed_vs_adjusted": "No-contact rate by group, observed and adjusted",
-    "fairness_within_profile": "ER use and spending gaps by group within each profile",
+    "fairness_unmet_need": "No-contact gap among high-need adults, by group (notebook evidence; not shown in the dashboard)",
+    "fairness_unmet_observed_vs_adjusted": "No-contact rate by group, observed and adjusted (notebook evidence; not shown in the dashboard)",
+    "fairness_within_profile": "ER use and spending gaps by group within each profile (notebook evidence; not shown in the dashboard)",
     "playbook": "Proposed action, owner, timing, KPI and baseline per profile",
     "sensitivity_high_cost_threshold": "Results with other definitions of high-cost",
     "sensitivity_q4_definition": "Results with other definitions of sick but disengaged",
