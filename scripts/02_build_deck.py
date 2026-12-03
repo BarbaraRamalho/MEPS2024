@@ -505,18 +505,23 @@ add_text(s, 4.9, 1.45, 4.4, 0.35, [{"text": f"{len(gate)} scripted checks: {n_pa
 add_table(s, 4.9, 1.85, [1.45, 0.85, 2.1], ["Group", "Result", "Example"], rows_chk, size=10, row_h=0.64, head_h=0.3, valign=MSO_ANCHOR.MIDDLE)
 # right: the three flags
 add_text(s, 9.55, 1.45, 3.3, 0.35, [{"text": "The three flags", "bold": True, "size": 14, "color": DARK}])
-flags = [("Visit counts track cost", f"Office visits {circ.loc['OBTOTV24'].iloc[0]:.2f}, prescriptions {circ.loc['RXTOT24'].iloc[0]:.2f}, outpatient {circ.loc['OPTOTV24'].iloc[0]:.2f} with spending.",
-          "Profiles use the mix of care, not visit counts, so cost is not circular.", "Resolved"),
-         ("Thin data for the uninsured", f"{int(ins.people):,} people but only {int(ins.ip_events)} hospital events.", "Intervals are wide, and reported as such.", "Reported"),
-         ("Missing answers differ by age", f"{age_missing.min():.1f}% to {age_missing.max():.1f}% by age band, a {age_missing.max() - age_missing.min():.1f}-point gap.",
-          f"Re-fit on complete cases only (agreement {val['agreement_complete_cases_ari']:.2f}).", "Tested")]
+flags = [("Visit counts and cost move together",
+          f"People with more office visits cost more almost automatically (correlation {circ.loc['OBTOTV24'].iloc[0]:.2f}; 1 is a perfect match). Grouping patients by visit counts would make 'high-visit groups cost more' a circular finding.",
+          "Grouped patients by the type of care (emergency or routine), not the number of visits."),
+         ("Few hospital stays among the uninsured",
+          f"Only {int(ins.ip_events)} hospital stays among {int(ins.people):,} uninsured adults: too few for precise results.",
+          "Show wide ranges for them, and say so."),
+         ("Missing answers differ by age group",
+          f"Between {age_missing.min():.1f}% and {age_missing.max():.1f}% of answers are missing, depending on age group. Filling them in could affect some ages more than others.",
+          f"Re-ran the profiles using only people with complete answers. They match moderately well ({val['agreement_complete_cases_ari']:.2f} out of 1).")]
 fy = 1.85
-for title, what, fix, status in flags:
-    add_box(s, 9.55, fy, 3.28, 1.32, fill=CARD)
-    add_box(s, 9.55, fy, 0.07, 1.32, fill=AMBER)
-    add_text(s, 9.7, fy + 0.04, 3.1, 0.3, [{"text": title, "bold": True, "size": 11, "color": DARK}])
-    add_text(s, 9.7, fy + 0.38, 3.1, 0.92, [{"text": what, "size": 10, "after": 2}, {"runs": [(f"{status}: ", {"bold": True, "color": BRICK}), (fix, {})], "size": 10}])
-    fy += 1.42
+for title, what, fix in flags:
+    add_box(s, 9.55, fy, 3.28, 1.36, fill=CARD)
+    add_box(s, 9.55, fy, 0.07, 1.36, fill=AMBER)
+    add_text(s, 9.7, fy + 0.03, 3.1, 0.3, [{"text": title, "bold": True, "size": 11, "color": DARK}])
+    add_text(s, 9.7, fy + 0.33, 3.1, 1.02, [{"runs": [("Problem: ", {"bold": True, "color": SLATE}), (what, {})], "size": 9.5, "after": 2},
+                                            {"runs": [("What I did: ", {"bold": True, "color": SLATE}), (fix, {})], "size": 9.5}])
+    fy += 1.44
 # bottom: verdict
 vd = add_box(s, 0.5, 6.25, 12.33, 0.72, fill=DARK)
 box_text(vd, [{"runs": [("GO, with conditions.  ", {"bold": True, "size": 16}),
@@ -556,11 +561,11 @@ feat_rows = [[{"text": "Need (4)", "bold": True}, "Count of chronic conditions (
 add_table(s, 0.5, 3.3, [1.35, 6.05], ["Group", "Inputs"], feat_rows, size=10.5, row_h=0.56, head_h=0.3, first_col_fills=[tint(TEAL), tint(VIOLET), tint(AMBER), tint(BRICK)])
 add_text(s, 8.2, 2.95, 4.6, 0.32, [{"text": "Quality safeguards", "bold": True, "size": 13, "color": DARK}])
 add_text(s, 8.2, 3.3, 4.65, 2.6, bullets([
-    "Negative codes become missing, then are filled with the most common answer (under 5% missing per column). A flag marks who was filled in",
-    "Min-max scaling and domain balance, so rare yes/no flags do not take over",
-    "Survey weights and design-based intervals (unweighted spend would be 13% too high)",
-    "Profile names set by a rule, with checks that stop the run if the data stops matching",
-    "Fixed random seed, pinned package versions"], size=10.8, after=4))
+    {"runs": [("Missing answers: ", {"bold": True}), ("'refused' and 'don't know' are filled in with the most common answer. No column is more than 5% affected, and we mark who was filled in", {})]},
+    {"runs": [("Fair weighting: ", {"bold": True}), ("every input is put on the same 0-to-1 scale and each group counts equally, so a rare yes/no answer cannot dominate", {})]},
+    {"runs": [("Survey weights: ", {"bold": True}), ("each person counts for the number of Americans they represent. Without this, average spending looks 13% too high", {})]},
+    {"runs": [("Honest names: ", {"bold": True}), ("profiles are named by a rule on the data, and the run stops with an error if the data no longer fits the name", {})]},
+    {"runs": [("Repeatable: ", {"bold": True}), ("random starting point and software versions are fixed, so anyone gets the same results", {})]}], size=10.5, after=3))
 bi = add_box(s, 0.5, 6.0, 12.33, 0.95, fill=CARD)
 add_box(s, 0.5, 6.0, 0.07, 0.95, fill=TEAL)
 box_text(bi, [{"runs": [("How the dashboard connects to Python. ", {"bold": True, "color": DARK}),

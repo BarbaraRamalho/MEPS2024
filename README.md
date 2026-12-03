@@ -3,6 +3,13 @@
 Business case exercise A1 (hands-on) with B1 (conceptual). Decisions and reasons: `docs/decisions.md`.
 One-page memory aid: `docs/story_spine.md`. Questions and where they are answered: `docs/dashboard_questions.md`. Likely questions and answers: `docs/qa_prep.md`.
 
+## About the data
+- **Source:** Medical Expenditure Panel Survey (MEPS), 2024 Full-Year Consolidated file (h256), from the US Agency for Healthcare Research and Quality (AHRQ). Public and de-identified; no confidential data.
+- **What it is:** a nationally representative survey of the US civilian, non-institutionalised population. It records health conditions, insurance, social factors, healthcare use (office, outpatient, ER, inpatient, prescriptions) and spending for each person.
+- **Who is analysed:** adults 18+ with a positive survey weight: 15,126 people, representing about 267 million US adults.
+- **Design:** one year only (cross-sectional), so results describe associations, not prediction or cause. Population figures use the survey weights and design (strata and sampling units).
+- **Limits:** "no contact with care" is a proxy for unmet need, and some groups are small (wide intervals). See `docs/decisions.md` for every choice and limitation.
+
 ## Reproduce
 1. Install packages: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
 2. Download the MEPS 2024 Full-Year Consolidated file (h256, Stata format) from
