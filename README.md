@@ -1,7 +1,6 @@
 # Care pathway profiles for US adults (MEPS 2024)
 
-Business case exercise A1 (hands-on) with B1 (conceptual). Decisions and reasons: `docs/decisions.md`.
-One-page memory aid: `docs/story_spine.md`. Questions and where they are answered: `docs/dashboard_questions.md`. Likely questions and answers: `docs/qa_prep.md`.
+One-page memory aid: `docs/story_spine.md`. Questions and where they are answered: `docs/dashboard_questions.md`. Likely questions and answers: `docs/qa_prep.md`. Decisions and reasons: `docs/decisions.md`.
 
 ## About the data
 - **Source:** Medical Expenditure Panel Survey (MEPS), 2024 Full-Year Consolidated file (h256), from the US Agency for Healthcare Research and Quality (AHRQ). Public and de-identified; no confidential data.
